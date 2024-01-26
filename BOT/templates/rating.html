@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f2f2f2;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        h1 {
+            color: #333333;
+        }
+
+        .container {
+            width: 60%;
+            max-width: 400px;
+            background-color: #ffffff;
+            padding: 20px;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        select, input[type="number"], button {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cccccc;
+            border-radius: 3px;
+            font-size: 14px;
+        }
+
+        button {
+            background-color: #4caf50;
+            color: #ffffff;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #45a049;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Start Traffic</h1>
+        <div class="form-group">
+            <label for="rate">Rate:</label>
+            <select id="rate" name="rate">
+                {% for item in rates %}
+                <option value="{{ item.Link }}">{{ item.Link }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Number of Traffic:</label>
+            <input type="number" id="traffic" name="traffic" min="0">
+        </div>
+        <button onclick="start()" id="start-button">Start</button>
+    </div>
+    <script>
+        function start()
+        {
+            var comboBox = document.getElementById("rate");
+            var selectedIndex = comboBox.selectedIndex;
+            var selectedValue = comboBox.options[selectedIndex].value;
+            fetch('/Rate/start', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                rate_link: selectedValue,
+                number_traffic: document.getElementById("traffic").value
+            })
+            })
+            .then(response => {
+                if (response.ok) {
+                return response.json();
+                } else {
+                throw new Error('Error: ' + response.status);
+                }
+            })
+            .then(data => {
+            })
+            .catch(error => {
+            });
+        }
+
+    </script>
+</body>
+</html>
