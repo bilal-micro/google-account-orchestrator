@@ -62,11 +62,21 @@
         <label>Enter a Account Number:</label>
         <input type="number" id="numberAccount" name="numberAccount" min="1" max="1000">
         <br>
+        <label>User Proxy:</label>
+        <input type="checkbox" id="useProxy" name="useProxy">
+        <br>
         <button onclick="startFunction()">Start</button>
     </div>
 
     <script>
         function startFunction() {
+            console.log(document.getElementById("useProxy").checked)
+            if(!document.getElementById("useProxy").checked){
+                alert("Dont Be number account up to 10 and refresh vpn every time")
+                if(document.getElementById("numberAccount").value > 10){
+                    return;
+                }
+            }
             fetch('/Account/start', {
             method: 'POST',
             headers: {
@@ -74,7 +84,8 @@
             },
             body: JSON.stringify({
                 number_allowed: document.getElementById("numberField").value,
-                account_number: document.getElementById("numberAccount").value
+                account_number: document.getElementById("numberAccount").value,
+                use_proxy : document.getElementById("useProxy").checked,
             })
             })
             .then(response => {

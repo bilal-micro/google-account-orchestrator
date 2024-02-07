@@ -8,3 +8,5 @@ class Account(models.Model):
     email = models.CharField(max_length = 100)
     proxy = models.ForeignKey(Proxy , on_delete = models.CASCADE , null = True) 
     cookies = models.TextField()
+    useragent = models.TextField()
+    verfied = models.BooleanField(default = False)

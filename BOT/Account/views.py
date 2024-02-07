@@ -3,6 +3,8 @@ from django.http import HttpResponse
 from .generator import generator
 from django.views.decorators.csrf import csrf_exempt
 import json
+from django.db.models.functions import Cast, Coalesce
+from Proxy.models import Proxy as proxies
 # Create your views here.
 
 class generteView():
@@ -13,8 +15,16 @@ class generteView():
         print(request.body)
         data = json.loads(request.body)
         number_allowed = data['number_allowed']
-        account_number = data['account_number']        
-        generate = generator(int(number_allowed))
+        account_number = data['account_number']  
+        use_proxy = data['use_proxy']      
+        generate = generator(int(number_allowed) , use_proxy)
         generate.generate(int(account_number))
         return HttpResponse("Done")
 
+
+def testColese(request):
+    list = proxies.objects.all()
+    if proxies.objects.checkVerfied() in list:
+        print("hmm")
+    print(proxies.objects.checkVerfied())
+    return HttpResponse(proxies.objects.checkVerfied())

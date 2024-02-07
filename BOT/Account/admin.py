@@ -4,6 +4,6 @@ from .models import Account
 
 class AccountAdmin(admin.ModelAdmin):
     list_display = ['userName' , 'password' , 'email']
-    fields = ['userName' , 'password' , 'email']
+    #fields = ['userName' , 'password' , 'email']
 
 admin.site.register(Account , AccountAdmin)
