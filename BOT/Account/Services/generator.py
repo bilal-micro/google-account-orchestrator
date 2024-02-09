@@ -10,7 +10,7 @@ import random
 import secrets
 import string
 import requests
-from .models import Account
+from Account.models import Account
 from sms_activate.models import Number
 from Proxy.models import Proxy as proxies
 from selenium.webdriver.chrome.service import Service
@@ -19,8 +19,15 @@ from selenium.webdriver.support.ui import Select
 from selenium.common.exceptions import NoSuchElementException , ElementNotInteractableException
 import pyautogui
 from django.db.models.functions import  Coalesce
+from VPNSwapper import Swapper
 
 class generator:
+    vpns = [
+        ["x_vpn_logo.png" , "x_vpn_btn.png"],
+        ["proton_logo.png" , "proton_btn.png"],
+        ["" , ""],
+        ["" , ""],
+    ]
     token_sms = "***REMOVED***"
     allowed_number = 0
     random_proxy = None
@@ -32,7 +39,7 @@ class generator:
         self.proxy_require = proxy_require
 
     def get_randrom_unique_useragent(self):
-        file = open("./Account/useragent.txt")
+        file = open("./Account/Data/useragent.txt")
         data = file.readlines()
         useragent = data[random.randint(0 , len(data) - 1)]
         while useragent in self.useragent_used:
@@ -40,7 +47,7 @@ class generator:
         return useragent
 
     def get_random_name(self):
-        name = open("./Account/names.txt" , 'r')
+        name = open("./Account/Data/names.txt" , 'r')
         data = name.readlines()
         fname = data[random.randint(0 , 999)]
         return fname
@@ -52,7 +59,7 @@ class generator:
 
     def get_random_pass(self):
         characters = string.ascii_letters + string.digits
-        random_string = ''.join(secrets.choice(characters) for _ in range(12))
+        random_string = ''.join(secrets.choice(characters) for _ in range(20))
         return random_string
 
     def generate(self , number_accounts):
@@ -245,6 +252,8 @@ class generator:
                 if self.proxy_require:
                     proxy_used.verfied = False
                     proxy_used.save()
+                swapp = Swapper()
+                swapp.VPN()
                 break
             url = f"https://sms-activate.org/stubs/handler_api.php?api_key={self.token_sms}&action=getNumber&service=go&country=22&maxPrice=10&verification=false"
             response  = requests.get(url)

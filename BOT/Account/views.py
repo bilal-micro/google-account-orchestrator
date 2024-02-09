@@ -1,6 +1,6 @@
 from django.shortcuts import render
 from django.http import HttpResponse
-from .generator import generator
+from Services.generator import generator
 from django.views.decorators.csrf import csrf_exempt
 import json
 from django.db.models.functions import Cast, Coalesce
