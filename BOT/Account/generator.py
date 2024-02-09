@@ -27,6 +27,7 @@ class generator:
     useragent_used = []
     def __init__(self , allowed_number , proxy_require):
         # self.token = GoLogin.objects.all()[0].token
+
         self.allowed_number = allowed_number
         self.proxy_require = proxy_require
 
@@ -236,7 +237,6 @@ class generator:
         for char in data :
             element.send_keys(char)
             time.sleep(.4 * random.randint(1 , 3))
-
 
     def get_number(self , proxy_used):
         data = ""
