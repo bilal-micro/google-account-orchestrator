@@ -19,7 +19,7 @@ from selenium.webdriver.support.ui import Select
 from selenium.common.exceptions import NoSuchElementException , ElementNotInteractableException
 import pyautogui
 from django.db.models.functions import  Coalesce
-from VPNSwapper import Swapper
+from .VPNSwapper import Swapper
 
 class generator:
     token_sms = "***REMOVED***"
@@ -59,6 +59,7 @@ class generator:
 
     def generate(self , number_accounts):
         proxy_used = []
+        self.swapp.VPN(random.randint(0,2))
         for id in range(number_accounts): 
             random_proxy = None
             chrome_options = uc.ChromeOptions()
