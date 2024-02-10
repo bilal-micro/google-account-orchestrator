@@ -22,16 +22,11 @@ from django.db.models.functions import  Coalesce
 from VPNSwapper import Swapper
 
 class generator:
-    vpns = [
-        ["x_vpn_logo.png" , "x_vpn_btn.png"],
-        ["proton_logo.png" , "proton_btn.png"],
-        ["" , ""],
-        ["" , ""],
-    ]
     token_sms = "***REMOVED***"
     allowed_number = 0
     random_proxy = None
     useragent_used = []
+    swapp = Swapper()
     def __init__(self , allowed_number , proxy_require):
         # self.token = GoLogin.objects.all()[0].token
 
@@ -108,6 +103,8 @@ class generator:
                 proxy_used.remove(random_proxy)
                 time.sleep(3) 
                 #gl.stop()
+            elif state == "SWAPPED":
+                continue
             else:
                 while driver:
                     pass
@@ -186,7 +183,11 @@ class generator:
                 element = driver.find_element(By.ID , 'phoneNumberId')
                 if self.allowed_number == 0:
                     return "OUT OF Number"
-                number = self.get_number().split(':')
+                number = self.get_number()
+                if "SWAPPED" in number :
+                    return "SWAPPED"
+                else:
+                    number = number.split(':')
                 self.enter_data_in_field(element , f"+{number[1]}")    
                 element = driver.find_element(By.XPATH , '/html/body/div[1]/div[1]/div[2]/div/div[2]/div/div/div[2]/div/div[2]/div/div/div/div/button').click()     
                 try:
@@ -252,9 +253,9 @@ class generator:
                 if self.proxy_require:
                     proxy_used.verfied = False
                     proxy_used.save()
-                swapp = Swapper()
-                swapp.VPN()
-                break
+                value = self.swapp.VPN(random.randint(0 , 2))
+                if value == "SWAPPED":
+                    return value
             url = f"https://sms-activate.org/stubs/handler_api.php?api_key={self.token_sms}&action=getNumber&service=go&country=22&maxPrice=10&verification=false"
             response  = requests.get(url)
             print(response.content.decode())
