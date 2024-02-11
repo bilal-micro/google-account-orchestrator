@@ -28,7 +28,7 @@ class generator:
     useragent_used = []
     swapp = Swapper()
     def __init__(self , allowed_number , proxy_require):
-        # self.token = GoLogin.objects.all()[0].token
+        self.token = GoLogin.objects.all()[0].token
 
         self.allowed_number = allowed_number
         self.proxy_require = proxy_require
@@ -49,7 +49,7 @@ class generator:
     
     def get_random_email(self):
         characters = string.ascii_letters + string.digits
-        random_string = ''.join(secrets.choice(characters) for _ in range(5))
+        random_string = ''.join(secrets.choice(characters) for _ in range(10))
         return random_string
 
     def get_random_pass(self):
@@ -58,45 +58,63 @@ class generator:
         return random_string
 
     def generate(self , number_accounts):
+        profiles_id = []
         proxy_used = []
-        self.swapp.VPN(random.randint(0,2))
+        if not self.proxy_require:
+            # swap_State = self.swapp.VPN(0)
+            swap_State = "SWAPPED"
+            print(swap_State)
+            while swap_State != "SWAPPED":
+                pass
         for id in range(number_accounts): 
             random_proxy = None
-            chrome_options = uc.ChromeOptions()
+            chrome_options = webdriver.ChromeOptions()
             if self.proxy_require:
                 while proxies.objects.count() <= len(proxy_used):
                     pass
-                random_proxy = proxies.objects.all()
                 if(len(proxies.objects.all()) > 0):
                     random_proxy = None
                     if len(proxies.objects.checkVerfied()) > 1:
                         random_proxy = proxies.objects.checkVerfied()[random.randint(0 , len(proxies.objects.checkVerfied()) - 1)]
                     elif len(proxies.objects.checkVerfied()) == 1:
+                        print("1 VERFY")
                         random_proxy = proxies.objects.checkVerfied()[0]
-                    
-                    if (random_proxy in proxy_used):
+
+                    if (random_proxy in proxy_used) or random_proxy is None:
                         temp_proxies = proxies.objects.all()
-                        for item in proxy_used:
-                            temp_proxies = temp_proxies.exclude(IP = item.IP)
+                        print(proxy_used)
+                        if len(proxy_used) > 0 and proxy_used[0] is not None:
+                            for item in proxy_used:
+                                temp_proxies = temp_proxies.exclude(IP = item.IP)
                         if len(temp_proxies) > 0:
                             random_proxy = temp_proxies[random.randint(0 , len(temp_proxies) - 1)]
 
-                proxy_used.append(self.random_proxy)
+                print(self.random_proxy)
+                proxy_used.append(random_proxy)
                 proxy = f"{random_proxy.IP}:{random_proxy.Port}"
                 chrome_options.add_argument(f'--proxy-server={proxy}')
+            self.random_proxy = random_proxy
+            profiles_id.append(self.profile_create())
+
+            gl = GoLogin_OBJ({
+                "token": self.token,
+                "profile_id": profiles_id[id]
+                })
+            debugger_address = gl.start()
+            chrome_options.add_experimental_option("debuggerAddress", debugger_address)
             useragent = self.get_randrom_unique_useragent()
             chrome_options.add_argument('--no-sandbox')
             chrome_options.add_argument(f"user-agent={useragent}")
 
-            driver = uc.Chrome(options=chrome_options, version_main=120)
+            driver = webdriver.Chrome(options=chrome_options)
             driver.get("https://accounts.google.com/signup")
             print("GETTED")
             time.sleep(2)
-            if self.proxy_require:
-                pyautogui.typewrite(random_proxy.userName)
-                pyautogui.press('tab')
-                pyautogui.typewrite(random_proxy.paasword)
-                pyautogui.press('enter')            
+            # if self.proxy_require:
+            #     pyautogui.typewrite(random_proxy.userName)
+            #     pyautogui.press('tab')
+            #     pyautogui.typewrite(random_proxy.paasword)
+            #     pyautogui.press('enter')            
             time.sleep(5)
             state = self.enter_data(driver , random_proxy , useragent)
             if state == "Done":
@@ -105,10 +123,18 @@ class generator:
                 time.sleep(3) 
                 #gl.stop()
             elif state == "SWAPPED":
+                driver.close()
+                # if not self.proxy_require:
+                    # value = self.swapp.VPN(0)
+                # proxy_used.remove(self.random_proxy)
+                continue
+            elif state == "Error":
+                driver.close()
                 continue
             else:
                 while driver:
                     pass
+            self.swapp.VPN(0)
 
     def enter_data(self , driver , proxy_used , user_agent):
         months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
@@ -118,10 +144,10 @@ class generator:
         self.enter_data_in_field(element , fname)
         element = driver.find_element(By.ID , 'lastName')
         self.enter_data_in_field(element , self.get_random_name())
-        time.sleep(1)
+        time.sleep(2)
         
         # driver.find_element(By.XPATH , '/html/body/div[1]/div[1]/div[2]/div/c-wiz/div[2]/div[2]/div/div[2]/div/div/div/div/button').click()
-        time.sleep(2)
+        time.sleep(4)
         print("month")
         element = driver.find_element(By.ID , 'month')
         Select(element).select_by_visible_text(months[random.randint(0 , 11)])
@@ -135,7 +161,7 @@ class generator:
         Select(element).select_by_visible_text(genders[random.randint(0 , 1)])
         time.sleep(.4 * random.randint(1 , 3))
         element = driver.find_element(By.XPATH , '/html/body/div[1]/div[1]/div[2]/div/c-wiz/div[2]/div[2]/div/div[2]/div/div/div/div/button').click()
-        time.sleep(5)
+        time.sleep(6)
         #email select section
         email = self.get_random_email()
         passw = self.get_random_pass()
@@ -152,7 +178,7 @@ class generator:
         try:
             element = driver.find_element(By.NAME , 'Username')
             self.enter_data_in_field(element , f"{fname}{email}")
-            element = driver.find_element(By.XPATH , '/html/body/div[1]/div[1]/div[2]/div/div[2]/div/div/div[2]/div/div[2]/div/div[1]/div/div/button').click()     
+            element = driver.find_element(By.CSS_SELECTOR , '.VfPpkd-LgbsSe.VfPpkd-LgbsSe-OWXEXe-k8QpJ.VfPpkd-LgbsSe-OWXEXe-dgl2Hf.nCP5yc.AjY5Oe.DuMIQc.LQeN7.qIypjc.TrZEUc.lw1w4b').click()     
         except NoSuchElementException:
             print("HERE ")
             elements = driver.find_elements(By.CSS_SELECTOR ,'.BudEQ.rBUW7e')[2].click()
@@ -160,7 +186,7 @@ class generator:
             time.sleep(2)  
             element = driver.find_element(By.NAME , 'Username')
             self.enter_data_in_field(element , f"{fname}{email}")
-            element = driver.find_element(By.XPATH , '/html/body/div[1]/div[1]/div[2]/div/div[2]/div/div/div[2]/div/div[2]/div/div[1]/div/div/button').click()     
+            element = driver.find_element(By.CSS_SELECTOR , '.VfPpkd-LgbsSe.VfPpkd-LgbsSe-OWXEXe-k8QpJ.VfPpkd-LgbsSe-OWXEXe-dgl2Hf.nCP5yc.AjY5Oe.DuMIQc.LQeN7.qIypjc.TrZEUc.lw1w4b').click()     
         except ElementNotInteractableException:
             print("HERE ")
             elements = driver.find_elements(By.CSS_SELECTOR ,'.BudEQ.rBUW7e')[2].click()
@@ -168,23 +194,23 @@ class generator:
             time.sleep(2)  
             element = driver.find_element(By.NAME , 'Username')
             self.enter_data_in_field(element , f"{fname}{email}")
-            element = driver.find_element(By.XPATH , '/html/body/div[1]/div[1]/div[2]/div/div[2]/div/div/div[2]/div/div[2]/div/div[1]/div/div/button').click()     
+            element = driver.find_element(By.CSS_SELECTOR , '.VfPpkd-LgbsSe.VfPpkd-LgbsSe-OWXEXe-k8QpJ.VfPpkd-LgbsSe-OWXEXe-dgl2Hf.nCP5yc.AjY5Oe.DuMIQc.LQeN7.qIypjc.TrZEUc.lw1w4b').click()     
 
-        time.sleep(2)
+        time.sleep(6)
         element = driver.find_elements(By.CSS_SELECTOR , '.whsOnd.zHQkBf')[0]
         self.enter_data_in_field(element , passw)            
         
         element = driver.find_elements(By.CSS_SELECTOR , '.whsOnd.zHQkBf')[1]
         self.enter_data_in_field(element , passw)    
-        element = driver.find_element(By.XPATH , '/html/body/div[1]/div[1]/div[2]/div/div[2]/div/div/div[2]/div/div[2]/div/div/div/div/button').click()     
-        time.sleep(5)
+        element = driver.find_element(By.CSS_SELECTOR , '.VfPpkd-LgbsSe.VfPpkd-LgbsSe-OWXEXe-k8QpJ.VfPpkd-LgbsSe-OWXEXe-dgl2Hf.nCP5yc.AjY5Oe.DuMIQc.LQeN7.qIypjc.TrZEUc.lw1w4b').click()     
+        time.sleep(8)
         #PhoneNumber section
         try:
             while True:
                 element = driver.find_element(By.ID , 'phoneNumberId')
-                if self.allowed_number == 0:
-                    return "OUT OF Number"
-                number = self.get_number()
+                # if self.allowed_number == 0:
+                #     return "OUT OF Number"
+                number = self.get_number(proxy_used)
                 if "SWAPPED" in number :
                     return "SWAPPED"
                 else:
@@ -210,7 +236,7 @@ class generator:
                 while True:
                     self.cancelActivation(number[1] , number[0])
                     element = driver.find_element(By.ID , 'phoneNumberId')
-                    number = self.get_number().split(':')
+                    number = self.get_number(proxy_used).split(':')
                     self.enter_data_in_field(element , f"+{number[1]}")    
                     element = driver.find_element(By.XPATH , '/html/body/div[1]/div[1]/div[2]/div/div[2]/div/div/div[2]/div/div[2]/div/div/div/div/button').click()     
                     try:
@@ -226,7 +252,7 @@ class generator:
             time.sleep(.4 * random.randint(1 , 4))
             driver.find_element(By.XPATH , '/html/body/div[1]/div[1]/div[2]/div/div[2]/div/div/div[2]/div/div[2]/div/div[1]/div/div/button').click()
         except Exception as ex:
-            print(ex)
+            return "Error"
         #Accept Terms
         acc.cookies = driver.get_cookies()
         acc.save()
@@ -251,12 +277,12 @@ class generator:
         data = ""
         while True:
             if self.allowed_number == 0:
-                if self.proxy_require:
-                    proxy_used.verfied = False
-                    proxy_used.save()
-                value = self.swapp.VPN(random.randint(0 , 2))
-                if value == "SWAPPED":
-                    return value
+                print("started")
+                # if self.proxy_require:
+                #     proxy_used.verfied = False
+                #     proxy_used.save()
+                # else:
+                return "SWAPPED"
             url = f"https://sms-activate.org/stubs/handler_api.php?api_key={self.token_sms}&action=getNumber&service=go&country=22&maxPrice=10&verification=false"
             response  = requests.get(url)
             print(response.content.decode())
@@ -296,83 +322,82 @@ class generator:
 
 
 
-    # def profile_create(self):
-
-    #     print(self.token)
-    #     gl = GoLogin_OBJ({
-    #         "token": self.token,
-    #         })
-    #     profile_id = gl.create({
-    #         "name": 'profile_mac',
-    #         "browserType": "chrome",
-    #         "orbita_version" : "114",
-    #         "os": 'win',
-    #         "navigator": {
-    #             "language": 'en-US',
-    #             "userAgent": 'random', # Your userAgent (if you don't want to change, leave it at 'random')
-    #             "resolution": 'random', # Your resolution (if you want a random resolution - set it to 'random')
-    #             "platform": 'win64',
-    #         },
-    #         "timezone": {
-    #             "enabled": True,
-    #             "fillBasedOnIp": True,
-    #             "timezone": "string"
-    #         },
-    #         'proxyEnabled': True, 
-    #         'proxy': {
-    #             'mode': 'socks5',
-    #             'host': f'{self.random_proxy.IP}',
-    #             'port': f'{self.random_proxy.Port}',
-    #             'username': f'{self.random_proxy.userName}',
-    #             'password': f'{self.random_proxy.paasword}',
-    #         },
-    #         "audioContext": {
-    #             "mode": "off"
-    #         },
-    #         "canvas": {
-    #             "mode": "off"
-    #         },
-    #         "fonts": {
-    #             "families": [
-    #                 "string"
-    #             ],
-    #             "enableMasking": True,
-    #             "enableDomRect": True
-    #         },
-    #         "mediaDevices": {
-    #             "videoInputs": 0,
-    #             "audioInputs": 0,
-    #             "audioOutputs": 0,
-    #             "enableMasking": False
-    #         },
-    #         "webRTC": {
-    #             "mode": "alerted",
-    #             "enabled": True,
-    #             "customize": True,
-    #             "localIpMasking": False,
-    #             "fillBasedOnIp": True,
-    #             "publicIp": "string",
-    #             "localIps": [
-    #                 "string"
-    #             ]
-    #         },
-    #         "webGL": {
-    #             "mode": "noise"
-    #         },
-    #         "clientRects": {
-    #             "mode": "noise"
-    #         },
-    #         "webGLMetadata": {
-    #             "mode": "mask",
-    #             "vendor": "string",
-    #             "renderer": "string"
-    #         },
-    #         "webglParams": [],
-    #         "googleClientId": "string",
-    #         "chromeExtensions": [],
-    #         "folders": [],
-    #     })
-    #     print(profile_id)
-    #     profile = gl.getProfile(profile_id)
-    #     print('new profile name=', profile.get("id"))
-    #     return profile.get("id")
+    def profile_create(self):
+        print(self.token)
+        gl = GoLogin_OBJ({
+            "token": self.token,
+            })
+        profile_id = gl.create({
+            "name": 'profile_mac',
+            "browserType": "chrome",
+            "orbita_version" : "114",
+            "os": 'win',
+            "navigator": {
+                "language": 'en-US',
+                "userAgent": 'random', # Your userAgent (if you don't want to change, leave it at 'random')
+                "resolution": 'random', # Your resolution (if you want a random resolution - set it to 'random')
+                "platform": 'win64',
+            },
+            "timezone": {
+                "enabled": True,
+                "fillBasedOnIp": True,
+                "timezone": "string"
+            },
+            'proxyEnabled': True, 
+            'proxy': {
+                'mode': 'socks5',
+                'host': f'{self.random_proxy.IP}',
+                'port': f'{self.random_proxy.Port}',
+                'username': f'{self.random_proxy.userName}',
+                'password': f'{self.random_proxy.paasword}',
+            },
+            "audioContext": {
+                "mode": "off"
+            },
+            "canvas": {
+                "mode": "off"
+            },
+            "fonts": {
+                "families": [
+                    "string"
+                ],
+                "enableMasking": True,
+                "enableDomRect": True
+            },
+            "mediaDevices": {
+                "videoInputs": 0,
+                "audioInputs": 0,
+                "audioOutputs": 0,
+                "enableMasking": False
+            },
+            "webRTC": {
+                "mode": "alerted",
+                "enabled": True,
+                "customize": True,
+                "localIpMasking": False,
+                "fillBasedOnIp": True,
+                "publicIp": "string",
+                "localIps": [
+                    "string"
+                ]
+            },
+            "webGL": {
+                "mode": "noise"
+            },
+            "clientRects": {
+                "mode": "noise"
+            },
+            "webGLMetadata": {
+                "mode": "mask",
+                "vendor": "string",
+                "renderer": "string"
+            },
+            "webglParams": [],
+            "googleClientId": "string",
+            "chromeExtensions": [],
+            "folders": [],
+        })
+        print(profile_id)
+        profile = gl.getProfile(profile_id)
+        print('new profile name=', profile.get("id"))
+        return profile.get("id")
