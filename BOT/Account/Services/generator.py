@@ -104,7 +104,7 @@ class generator:
             chrome_options.add_experimental_option("debuggerAddress", debugger_address)
             useragent = self.get_randrom_unique_useragent()
             chrome_options.add_argument('--no-sandbox')
-            chrome_options.add_argument(f"user-agent={useragent}")
+            # chrome_options.add_argument(f"user-agent={useragent}")
 
             driver = webdriver.Chrome(options=chrome_options)
             driver.get("https://accounts.google.com/signup")
@@ -169,7 +169,7 @@ class generator:
         acc = Account.objects.create(
             userName = fname,
             password = passw,
-            email = f"{fname}{email}@gmail.com",
+            email = f"{email}@gmail.com",
             cookies = driver.get_cookies(),
             proxy = proxy_used,
             useragent = user_agent,
@@ -177,7 +177,7 @@ class generator:
         acc.save()
         try:
             element = driver.find_element(By.NAME , 'Username')
-            self.enter_data_in_field(element , f"{fname}{email}")
+            self.enter_data_in_field(element , f"{email}")
             element = driver.find_element(By.CSS_SELECTOR , '.VfPpkd-LgbsSe.VfPpkd-LgbsSe-OWXEXe-k8QpJ.VfPpkd-LgbsSe-OWXEXe-dgl2Hf.nCP5yc.AjY5Oe.DuMIQc.LQeN7.qIypjc.TrZEUc.lw1w4b').click()     
         except NoSuchElementException:
             print("HERE ")
@@ -185,7 +185,7 @@ class generator:
             print(elements) 
             time.sleep(2)  
             element = driver.find_element(By.NAME , 'Username')
-            self.enter_data_in_field(element , f"{fname}{email}")
+            self.enter_data_in_field(element , f"{email}")
             element = driver.find_element(By.CSS_SELECTOR , '.VfPpkd-LgbsSe.VfPpkd-LgbsSe-OWXEXe-k8QpJ.VfPpkd-LgbsSe-OWXEXe-dgl2Hf.nCP5yc.AjY5Oe.DuMIQc.LQeN7.qIypjc.TrZEUc.lw1w4b').click()     
         except ElementNotInteractableException:
             print("HERE ")
@@ -193,7 +193,7 @@ class generator:
             print(elements) 
             time.sleep(2)  
             element = driver.find_element(By.NAME , 'Username')
-            self.enter_data_in_field(element , f"{fname}{email}")
+            self.enter_data_in_field(element , f"{email}")
             element = driver.find_element(By.CSS_SELECTOR , '.VfPpkd-LgbsSe.VfPpkd-LgbsSe-OWXEXe-k8QpJ.VfPpkd-LgbsSe-OWXEXe-dgl2Hf.nCP5yc.AjY5Oe.DuMIQc.LQeN7.qIypjc.TrZEUc.lw1w4b').click()     
 
         time.sleep(6)
@@ -319,8 +319,6 @@ class generator:
         url = f"https://api.sms-activate.org/stubs/handler_api.php?api_key={self.token_sms}&action=setStatus&status=6&id={access_id}&forward=$forward"
         response = requests.get(url)
         return response.content.decode()
-
-
 
     def profile_create(self):
         print(self.token)
