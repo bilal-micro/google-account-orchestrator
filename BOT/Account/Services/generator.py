@@ -20,18 +20,24 @@ from selenium.common.exceptions import NoSuchElementException , ElementNotIntera
 import pyautogui
 from django.db.models.functions import  Coalesce
 from .VPNSwapper import Swapper
-
+from Account.Services.SMSPVA import SMS
+from .mechanizm import IamHuman
 class generator:
     token_sms = "***REMOVED***"
     allowed_number = 0
     random_proxy = None
     useragent_used = []
+    sms = None
     swapp = Swapper()
+    mechanizm = IamHuman()
+    proxy_used = []
+
     def __init__(self , allowed_number , proxy_require):
         self.token = GoLogin.objects.all()[0].token
 
         self.allowed_number = allowed_number
         self.proxy_require = proxy_require
+        self.sms = SMS(self.token_sms , allowed_number)
 
     def get_randrom_unique_useragent(self):
         file = open("./Account/Data/useragent.txt")
@@ -59,74 +65,48 @@ class generator:
 
     def generate(self , number_accounts):
         profiles_id = []
-        proxy_used = []
         if not self.proxy_require:
-            # swap_State = self.swapp.VPN(0)
             swap_State = "SWAPPED"
-            print(swap_State)
             while swap_State != "SWAPPED":
                 pass
         for id in range(number_accounts): 
-            random_proxy = None
-            chrome_options = webdriver.ChromeOptions()
+            proxy = None
             if self.proxy_require:
-                while proxies.objects.count() <= len(proxy_used):
-                    pass
-                if(len(proxies.objects.all()) > 0):
-                    random_proxy = None
-                    if len(proxies.objects.checkVerfied()) > 1:
-                        random_proxy = proxies.objects.checkVerfied()[random.randint(0 , len(proxies.objects.checkVerfied()) - 1)]
-                    elif len(proxies.objects.checkVerfied()) == 1:
-                        print("1 VERFY")
-                        random_proxy = proxies.objects.checkVerfied()[0]
-
-                    if (random_proxy in proxy_used) or random_proxy is None:
-                        temp_proxies = proxies.objects.all()
-                        print(proxy_used)
-                        if len(proxy_used) > 0 and proxy_used[0] is not None:
-                            for item in proxy_used:
-                                temp_proxies = temp_proxies.exclude(IP = item.IP)
-                        if len(temp_proxies) > 0:
-                            random_proxy = temp_proxies[random.randint(0 , len(temp_proxies) - 1)]
-
-                print(self.random_proxy)
-                proxy_used.append(random_proxy)
-                proxy = f"{random_proxy.IP}:{random_proxy.Port}"
-                chrome_options.add_argument(f'--proxy-server={proxy}')
-            self.random_proxy = random_proxy
+                proxy = self.get_random_proxy()
+            self.random_proxy = proxy[1]
             profiles_id.append(self.profile_create())
 
             gl = GoLogin_OBJ({
                 "token": self.token,
                 "profile_id": profiles_id[id]
                 })
+            
+            chrome_options = webdriver.ChromeOptions()           
+            chrome_options.add_argument(f'--proxy-server={proxy[0]}')
             debugger_address = gl.start()
             chrome_options.add_experimental_option("debuggerAddress", debugger_address)
             useragent = self.get_randrom_unique_useragent()
             chrome_options.add_argument('--no-sandbox')
-            # chrome_options.add_argument(f"user-agent={useragent}")
-
             driver = webdriver.Chrome(options=chrome_options)
-            driver.get("https://accounts.google.com/signup")
+            result = self.mechanizm.starter(driver)
+            # driver.get("https://accounts.google.com/signup")
             print("GETTED")
             time.sleep(2)
-            # if self.proxy_require:
-            #     pyautogui.typewrite(random_proxy.userName)
-            #     pyautogui.press('tab')
-            #     pyautogui.typewrite(random_proxy.paasword)
-            #     pyautogui.press('enter')            
+
+            if self.proxy_require and self.random_proxy.userName is not None:
+                pyautogui.typewrite(proxy[1].userName)
+                pyautogui.press('tab')
+                pyautogui.typewrite(proxy[1].paasword)
+                pyautogui.press('enter')            
             time.sleep(5)
-            state = self.enter_data(driver , random_proxy , useragent)
+            if result:
+                state = self.enter_data(result , proxy[1] , useragent)
             if state == "Done":
                 driver.close()
-                proxy_used.remove(random_proxy)
+                self.proxy_used.remove(proxy[1])
                 time.sleep(3) 
-                #gl.stop()
             elif state == "SWAPPED":
                 driver.close()
-                # if not self.proxy_require:
-                    # value = self.swapp.VPN(0)
-                # proxy_used.remove(self.random_proxy)
                 continue
             elif state == "Error":
                 driver.close()
@@ -134,7 +114,8 @@ class generator:
             else:
                 while driver:
                     pass
-            self.swapp.VPN(0)
+            time.sleep(10 * random.randint(10 , 100))
+            # self.swapp.VPN(0)
 
     def enter_data(self , driver , proxy_used , user_agent):
         months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
@@ -210,7 +191,7 @@ class generator:
                 element = driver.find_element(By.ID , 'phoneNumberId')
                 # if self.allowed_number == 0:
                 #     return "OUT OF Number"
-                number = self.get_number(proxy_used)
+                number = self.sms.get_number(proxy_used)
                 if "SWAPPED" in number :
                     return "SWAPPED"
                 else:
@@ -220,29 +201,29 @@ class generator:
                 try:
                     driver.find_element(By.XPATH , '/html/body/div[1]/div[1]/div[2]/div/div[2]/div/div/div[2]/div/div[1]/div/form/span/section/div/div/div[2]/div/div[2]/div[2]/div/text()')
                     time.sleep( 2 * 61)
-                    self.cancelActivation(number[1] , number[0])
+                    self.sms.cancelActivation(number[1] , number[0])
                 except:
                     break   
             otp = ""
             while True:
                 time.sleep( 2 * 61)
                 print("timer done")
-                otp = self.getOTP(number[1] , number[0])
+                otp = self.sms.getOTP(number[1] , number[0])
                 print(otp)
                 if otp != "ACCESS_READY":
-                    self.doneActivate(number[1] , number[0])
+                    self.sms.doneActivate(number[1] , number[0])
                     break
                 back_btn = driver.find_element(By.XPATH , '/html/body/div[1]/div[1]/div[2]/div/div[2]/div/div/div[2]/div/div[2]/div/div[2]/div/div/button').click()
                 while True:
-                    self.cancelActivation(number[1] , number[0])
+                    self.sms.cancelActivation(number[1] , number[0])
                     element = driver.find_element(By.ID , 'phoneNumberId')
-                    number = self.get_number(proxy_used).split(':')
+                    number = self.sms.get_number(proxy_used).split(':')
                     self.enter_data_in_field(element , f"+{number[1]}")    
                     element = driver.find_element(By.XPATH , '/html/body/div[1]/div[1]/div[2]/div/div[2]/div/div/div[2]/div/div[2]/div/div/div/div/button').click()     
                     try:
                         driver.find_element(By.XPATH , '/html/body/div[1]/div[1]/div[2]/div/div[2]/div/div/div[2]/div/div[1]/div/form/span/section/div/div/div[2]/div/div[2]/div[2]/div/text()')
                         time.sleep( 2 * 61)
-                        self.cancelActivation(number[1] , number[0])
+                        self.sms.cancelActivation(number[1] , number[0])
                     except:
                         break   
             if self.proxy_require:
@@ -273,53 +254,29 @@ class generator:
             element.send_keys(char)
             time.sleep(.4 * random.randint(1 , 3))
 
-    def get_number(self , proxy_used):
-        data = ""
-        while True:
-            if self.allowed_number == 0:
-                print("started")
-                # if self.proxy_require:
-                #     proxy_used.verfied = False
-                #     proxy_used.save()
-                # else:
-                return "SWAPPED"
-            url = f"https://sms-activate.org/stubs/handler_api.php?api_key={self.token_sms}&action=getNumber&service=go&country=22&maxPrice=10&verification=false"
-            response  = requests.get(url)
-            print(response.content.decode())
-            data = str(response.content.decode()).split(':')
+    def get_random_proxy(self):
+        random_proxy = None
+        while proxies.objects.count() <= len(self.proxy_used):
+            pass
+        if(len(proxies.objects.all()) > 0):
+            if len(proxies.objects.checkVerfied()) > 1:
+                random_proxy = proxies.objects.checkVerfied()[random.randint(0 , len(proxies.objects.checkVerfied()) - 1)]
+            elif len(proxies.objects.checkVerfied()) == 1:
+                print("1 VERFY")
+                random_proxy = proxies.objects.checkVerfied()[0]
 
-            Number.objects.create(
-                phoneNumber = data[1],
-                access_id = data[2],
-                country = 'India',
-            ).save()
-            if "NO_NUMBERS" not in response.content.decode():
-                self.allowed_number-=self.allowed_number
-                break
-            break
-        return f"{data[1]}:{data[2]}"
+            if (random_proxy in self.proxy_used) or random_proxy is None:
+                temp_proxies = proxies.objects.all()
+                print(self.proxy_used)
+                if len(self.proxy_used) > 0 and self.proxy_used[0] is not None:
+                    for item in self.proxy_used:
+                        temp_proxies = temp_proxies.exclude(IP = item.IP)
+                if len(temp_proxies) > 0:
+                    random_proxy = temp_proxies[random.randint(0 , len(temp_proxies) - 1)]
+        self.proxy_used.append(random_proxy)
+        proxy = f"{random_proxy.IP}:{random_proxy.Port}"
+        return [proxy , random_proxy]
     
-    def cancelActivation(self , phone , access_id):
-        url = f"https://api.sms-activate.org/stubs/handler_api.php?api_key={self.token_sms}&action=setStatus&status=8&id={access_id}&forward=$forward"
-        response = requests.get(url)
-        return response.content.decode()
-
-    def getOTP(self , phone , access_id):
-        otp = ""
-        while True:
-            url = f"https://api.sms-activate.org/stubs/handler_api.php?api_key={self.token_sms}&action=getStatus&id={access_id}"
-            response = requests.get(url)
-            print(response.content)
-            if "STATUS_OK" in response.content.decode():
-                otp = response.content.decode().split(':')[1]
-                break
-        return otp
-
-    def doneActivate(self , phone , access_id):
-        url = f"https://api.sms-activate.org/stubs/handler_api.php?api_key={self.token_sms}&action=setStatus&status=6&id={access_id}&forward=$forward"
-        response = requests.get(url)
-        return response.content.decode()
-
     def profile_create(self):
         print(self.token)
         gl = GoLogin_OBJ({
