@@ -32,9 +32,9 @@ class generator:
     mechanizm = IamHuman()
     proxy_used = []
 
-    def __init__(self , allowed_number , proxy_require):
+    def __init__(self , allowed_number , proxy_require , vpn_require):
         self.token = GoLogin.objects.all()[0].token
-
+        self.vpn_require = vpn_require
         self.allowed_number = allowed_number
         self.proxy_require = proxy_require
         self.sms = SMS(self.token_sms , allowed_number)
@@ -65,8 +65,8 @@ class generator:
 
     def generate(self , number_accounts):
         profiles_id = []
-        if not self.proxy_require:
-            swap_State = "SWAPPED"
+        if not self.proxy_require and self.vpn_require:
+            swap_State = self.swapp.VPN(0)
             while swap_State != "SWAPPED":
                 pass
         for id in range(number_accounts): 
@@ -217,8 +217,8 @@ class generator:
                 if self.allowed_number == 0:
                     return "OUT OF Number"
                 number = self.sms.get_number(proxy_used)
-                if "SWAPPED" in number :
-                    return "SWAPPED"
+                if "SWAPPED" in number and self.vpn_require and not self.proxy_require:
+                    return self.swapp.VPN(0)
                 else:
                     number = number.split(':')
                 self.enter_data_in_field(element , f"+{number[1]}")    
@@ -392,3 +392,8 @@ class generator:
         profile = gl.getProfile(profile_id)
         print('new profile name=', profile.get("id"))
         return profile.get("id")
+    
+    def clear_unverfied_accounts(self):
+        accs = Account.objects.filter(verfied = False)
+        for acc in accs:
+            acc.delete()

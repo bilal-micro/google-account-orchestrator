@@ -65,6 +65,9 @@
         <label>User Proxy:</label>
         <input type="checkbox" id="useProxy" name="useProxy">
         <br>
+        <label>User VPN:</label>
+        <input type="checkbox" id="useVPN" name="useVPN">
+        <br>
         <button onclick="startFunction()">Start</button>
     </div>
 
@@ -86,6 +89,7 @@
                 number_allowed: document.getElementById("numberField").value,
                 account_number: document.getElementById("numberAccount").value,
                 use_proxy : document.getElementById("useProxy").checked,
+                use_vpn : document.getElementById("useVPN").checked,
             })
             })
             .then(response => {

@@ -87,6 +87,7 @@ class RateCreator:
                 driver.close()
                 time.sleep(3)
                 gl.stop()
+                
     def rate(self , driver , number_stars , content_rate):
         element = driver.find_element(By.CSS_SELECTOR, '[aria-label="كتابة مراجعة"]').click()
         time.sleep(.4 * random.randint(1 ,5))

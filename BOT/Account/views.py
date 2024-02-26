@@ -17,8 +17,10 @@ class generteView():
         number_allowed = data['number_allowed']
         account_number = data['account_number']  
         use_proxy = data['use_proxy']      
-        generate = generator(int(number_allowed) , use_proxy)
+        use_vpn = data['use_vpn']
+        generate = generator(int(number_allowed) , use_proxy , use_vpn)
         generate.generate(int(account_number))
+        generate.clear_unverfied_accounts()
         return HttpResponse("Done")
 
 

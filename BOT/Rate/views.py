@@ -16,7 +16,8 @@ class RateView():
         print(request.body)
         data = json.loads(request.body)
         rate_link = data['rate_link']
-        number_traffic = data['number_traffic']        
+        number_traffic = data['number_traffic'] 
+        timer = data['timer']       
         rate = RateCreator(Rate.objects.filter(link = rate_link))
-        rate.start_rate(rate_link , number_traffic)
+        rate.start_rate(rate_link , number_traffic , timer)
         return HttpResponse("Done")
