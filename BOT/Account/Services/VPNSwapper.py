@@ -5,8 +5,8 @@ import requests
 class Swapper():
     pub_ip = ""
     vpns = [
-        # ["X-VPN" , "x_vpn_logo.PNG" , "x_vpn_btn.PNG" , "x_vpn_dis_btn.PNG" , '3'],
-        ["Proton-VPN" , "proton_vpn_logo.PNG" , "proton_vpn_btn.PNG" , "proton_vpn_dis_btn.PNG" , '4'],
+        ["X-VPN" , "x_vpn_logo.PNG" , "x_vpn_btn.PNG" , "x_vpn_dis_btn.PNG" , '4'],
+        #["Proton-VPN" , "proton_vpn_logo.PNG" , "proton_vpn_btn.PNG" , "proton_vpn_dis_btn.PNG" , '4'],
         # ["TunnelBear-VPN" , "tunnel_bear_vpn_logo.PNG" , "tunnel_bear_vpn_btn.PNG" , "tunnel_bear_vpn_dis_btn.PNG"],
     ]
     current_vpn =   None
