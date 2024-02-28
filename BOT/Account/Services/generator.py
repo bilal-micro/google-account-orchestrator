@@ -124,7 +124,7 @@ class generator:
             else:
                 while driver:
                     pass
-            time.sleep(10 * random.randint(100 , 500))
+            time.sleep(1000)
             # self.swapp.VPN(0)
 
     def enter_data(self , driver , proxy_used , user_agent):
@@ -137,7 +137,7 @@ class generator:
         self.enter_data_in_field(element , self.get_random_name())
         time.sleep(2)
         try:
-            pyautogui.click(pyautogui.locateCenterOnScreen("./Account/mechnizms/google/nextBTN.png" , confidence=.6))
+            pyautogui.click(pyautogui.locateCenterOnScreen("./Account/mechnizms/google/nextBTN.png" , confidence=.8))
         except:pass
         # driver.find_element(By.XPATH , '/html/body/div[1]/div[1]/div[2]/div/c-wiz/div[2]/div[2]/div/div[2]/div/div/div/div/button').click()
         time.sleep(8)
@@ -153,10 +153,10 @@ class generator:
         element = driver.find_element(By.ID , 'gender')
         Select(element).select_by_visible_text(genders[random.randint(0 , 1)])
         time.sleep(.4 * random.randint(1 , 3))
-        # try:
-        pyautogui.click(pyautogui.locateCenterOnScreen("./Account/mechnizms/google/nextBTN.png" , confidence=.4))
-        # except:pass
-        # element = driver.find_element(By.XPATH , '/html/body/div[1]/div[1]/div[2]/div/c-wiz/div[2]/div[2]/div/div[2]/div/div/div/div/button').click()
+        try:
+            pyautogui.click(pyautogui.locateCenterOnScreen("./Account/mechnizms/google/nextBTN.png" , confidence=.8))
+        except:
+            element = driver.find_element(By.XPATH , '/html/body/div[1]/div[1]/div[2]/div/c-wiz/div[2]/div[2]/div/div[2]/div/div/div/div/button').click()
         time.sleep(6)
         #email select section
         email = self.get_random_email()
@@ -180,18 +180,18 @@ class generator:
             element = driver.find_element(By.CSS_SELECTOR , '.VfPpkd-LgbsSe.VfPpkd-LgbsSe-OWXEXe-k8QpJ.VfPpkd-LgbsSe-OWXEXe-dgl2Hf.nCP5yc.AjY5Oe.DuMIQc.LQeN7.qIypjc.TrZEUc.lw1w4b').click()     
         except NoSuchElementException:
             print("HERE ")
-            # elements = driver.find_elements(By.CSS_SELECTOR ,'.BudEQ.rBUW7e')[2].click()
-            pyautogui.click(pyautogui.locateCenterOnScreen("./Account/mechnizms/google/createurownAcc.png" , confidence=.8))
-            # print(elements) 
+            elements = driver.find_elements(By.CSS_SELECTOR ,'.BudEQ.rBUW7e')[2].click()
+            # pyautogui.click(pyautogui.locateCenterOnScreen("./Account/mechnizms/google/createurownAcc.png" , confidence=.8))
+            print(elements) 
             time.sleep(2)  
             element = driver.find_element(By.NAME , 'Username')
             self.enter_data_in_field(element , f"{email}@gmail.com")
             element = driver.find_element(By.CSS_SELECTOR , '.VfPpkd-LgbsSe.VfPpkd-LgbsSe-OWXEXe-k8QpJ.VfPpkd-LgbsSe-OWXEXe-dgl2Hf.nCP5yc.AjY5Oe.DuMIQc.LQeN7.qIypjc.TrZEUc.lw1w4b').click()     
         except ElementNotInteractableException:
             print("HERE ")
-            # elements = driver.find_elements(By.CSS_SELECTOR ,'.BudEQ.rBUW7e')[2].click()
-            pyautogui.click(pyautogui.locateCenterOnScreen("./Account/mechnizms/google/createurownAcc.png" , confidence=.8))
-            # print(elements) 
+            elements = driver.find_elements(By.CSS_SELECTOR ,'.BudEQ.rBUW7e')[2].click()
+            # pyautogui.click(pyautogui.locateCenterOnScreen("./Account/mechnizms/google/createurownAcc.png" , confidence=.8))
+            print(elements) 
             time.sleep(2)  
             element = driver.find_element(By.NAME , 'Username')
             self.enter_data_in_field(element , f"{email}")

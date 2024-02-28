@@ -156,8 +156,10 @@ class IamHuman():
         time.sleep(10)        
         self.driver.get("https://www.google.com/")
         time.sleep(5)
-        pyautogui.click(pyautogui.locateCenterOnScreen("./Account/mechnizms/google/loginBTN.png" , confidence=.6))
-
+        try:
+            pyautogui.click(pyautogui.locateCenterOnScreen("./Account/mechnizms/google/loginBTN.png" , confidence=.8))
+        except:
+            pyautogui.click(pyautogui.locateCenterOnScreen("./Account/mechnizms/google/sigin.png" , confidence=.8))
         pyautogui.sleep(5 * random.randint(1 , 5))
         try:
             pyautogui.click(pyautogui.locateCenterOnScreen("./Account/mechnizms/youtube/anotheraccBTN.png" , confidence=.8))
