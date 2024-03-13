@@ -1,5 +1,5 @@
 """
-URL configuration for BOT project.
+URL configuration for core project.
 
 The `urlpatterns` list routes URLs to views. For more information please see:
     https://docs.djangoproject.com/en/5.0/topics/http/urls/
@@ -19,7 +19,5 @@ from django.urls import path,include
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('Account/',include('Account.urls')),
-    path('Proxy',include('Proxy.urls')),
-    path('Rate/',include('Rate.urls')),
+    path('app/' , include('app.urls' , namespace='app'))
 ]

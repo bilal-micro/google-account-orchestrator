@@ -114,28 +114,24 @@ class generator:
         self.enter_data_in_field(element , fname)
         element = driver.find_element(By.ID , 'lastName')
         self.enter_data_in_field(element , self.get_random_name())
-        time.sleep(2)
-        try:
-            pyautogui.click(pyautogui.locateCenterOnScreen("./Account/mechnizms/google/nextBTN.png" , confidence=.8))
-        except:pass
-        # driver.find_element(By.XPATH , '/html/body/div[1]/div[1]/div[2]/div/c-wiz/div[2]/div[2]/div/div[2]/div/div/div/div/button').click()
+        time.sleep(4)
+
+        pyautogui.press('enter')
+
         time.sleep(8)
-        print("month")
-        element = driver.find_element(By.ID , 'month')
-        Select(element).select_by_visible_text(months[random.randint(0 , 11)])
-        time.sleep(.4 * random.randint(1 , 3))
-        print("day")
-        element = driver.find_element(By.ID , 'day').send_keys(random.randint(1 , 25)) 
-        time.sleep(.4 * random.randint(1 , 3))
-        element = driver.find_element(By.ID , 'year').send_keys(random.randint(2004 , 2008))
-        time.sleep(.4 * random.randint(1 , 3))
         element = driver.find_element(By.ID , 'gender')
         Select(element).select_by_visible_text(genders[random.randint(0 , 1)])
-        time.sleep(.4 * random.randint(1 , 3))
-        try:
-            pyautogui.click(pyautogui.locateCenterOnScreen("./Account/mechnizms/google/nextBTN.png" , confidence=.8))
-        except:
-            element = driver.find_element(By.XPATH , '/html/body/div[1]/div[1]/div[2]/div/c-wiz/div[2]/div[2]/div/div[2]/div/div/div/div/button').click()
+        time.sleep(2 * random.randint(1 , 3))
+        element = driver.find_element(By.ID , 'month')
+        Select(element).select_by_visible_text(months[random.randint(0 , 11)])
+        time.sleep(2 * random.randint(1 , 3))
+        element = driver.find_element(By.ID , 'day').send_keys(random.randint(1 , 25)) 
+        time.sleep(2 * random.randint(1 , 3))
+        element = driver.find_element(By.ID , 'year').send_keys(random.randint(2004 , 2008))
+        time.sleep(2 * random.randint(1 , 3))
+
+        pyautogui.press('enter')
+
         time.sleep(6)
         #email select section
         email = self.get_random_email()
@@ -150,9 +146,8 @@ class generator:
             useragent = user_agent,
         )
         acc.save()
-        try:
-            driver.find_element(By.XPATH , '/html/body/div[1]/div[1]/div[2]/div/c-wiz/div[2]/div[2]/div/div[1]/div/form/span/section/div/div/div[2]/button').click()
-        except:pass
+
+
         try:
             element = driver.find_element(By.NAME , 'Username')
             self.enter_data_in_field(element , f"{email}")
@@ -160,7 +155,6 @@ class generator:
         except NoSuchElementException:
             print("HERE ")
             elements = driver.find_elements(By.CSS_SELECTOR ,'.BudEQ.rBUW7e')[2].click()
-            # pyautogui.click(pyautogui.locateCenterOnScreen("./Account/mechnizms/google/createurownAcc.png" , confidence=.8))
             print(elements) 
             time.sleep(2)  
             element = driver.find_element(By.NAME , 'Username')
@@ -169,23 +163,27 @@ class generator:
         except ElementNotInteractableException:
             print("HERE ")
             elements = driver.find_elements(By.CSS_SELECTOR ,'.BudEQ.rBUW7e')[2].click()
-            # pyautogui.click(pyautogui.locateCenterOnScreen("./Account/mechnizms/google/createurownAcc.png" , confidence=.8))
             print(elements) 
             time.sleep(2)  
             element = driver.find_element(By.NAME , 'Username')
             self.enter_data_in_field(element , f"{email}")
             element = driver.find_element(By.CSS_SELECTOR , '.VfPpkd-LgbsSe.VfPpkd-LgbsSe-OWXEXe-k8QpJ.VfPpkd-LgbsSe-OWXEXe-dgl2Hf.nCP5yc.AjY5Oe.DuMIQc.LQeN7.qIypjc.TrZEUc.lw1w4b').click()     
 
+
         time.sleep(6)
+
         element = driver.find_elements(By.CSS_SELECTOR , '.whsOnd.zHQkBf')[0]
         self.enter_data_in_field(element , passw)            
         
         element = driver.find_elements(By.CSS_SELECTOR , '.whsOnd.zHQkBf')[1]
         self.enter_data_in_field(element , passw)    
-        element = driver.find_element(By.CSS_SELECTOR , '.VfPpkd-LgbsSe.VfPpkd-LgbsSe-OWXEXe-k8QpJ.VfPpkd-LgbsSe-OWXEXe-dgl2Hf.nCP5yc.AjY5Oe.DuMIQc.LQeN7.qIypjc.TrZEUc.lw1w4b').click()     
+
+        pyautogui.press("enter")
+
         time.sleep(8)
+
         try:
-            pyautogui.locateCenterOnScreen("./Account/mechnizms/google/error.PNG" , confidence=.8)
+            pyautogui.locateCenterOnScreen("./Generator/media/Error.PNG" , confidence=.8)
             return "Error"
         except:pass
 
@@ -201,13 +199,17 @@ class generator:
                 else:
                     number = number.split(':')
                 self.enter_data_in_field(element , f"+{number[1]}")    
-                element = driver.find_element(By.XPATH , '/html/body/div[1]/div[1]/div[2]/div/div[2]/div/div/div[2]/div/div[2]/div/div/div/div/button').click()     
+                # element = driver.find_element(By.XPATH , '/html/body/div[1]/div[1]/div[2]/div/div[2]/div/div/div[2]/div/div[2]/div/div/div/div/button').click()    
+                pyautogui.press("enter") 
+                time.sleep(5)
+
                 try:
                     driver.find_element(By.XPATH , '/html/body/div[1]/div[1]/div[2]/div/div[2]/div/div/div[2]/div/div[1]/div/form/span/section/div/div/div[2]/div/div[2]/div[2]/div/text()')
                     time.sleep( 2 * 61)
                     self.sms.cancelActivation(number[1] , number[0])
                 except:
                     break   
+
             otp = ""
             while True:
                 time.sleep( 2 * 61)
@@ -223,30 +225,41 @@ class generator:
                     element = driver.find_element(By.ID , 'phoneNumberId')
                     number = self.sms.get_number(proxy_used).split(':')
                     self.enter_data_in_field(element , f"+{number[1]}")    
-                    element = driver.find_element(By.XPATH , '/html/body/div[1]/div[1]/div[2]/div/div[2]/div/div/div[2]/div/div[2]/div/div/div/div/button').click()     
+                    # element = driver.find_element(By.XPATH , '/html/body/div[1]/div[1]/div[2]/div/div[2]/div/div/div[2]/div/div[2]/div/div/div/div/button').click()    
+                    pyautogui.press("enter") 
+                    time.sleep(5)
                     try:
                         driver.find_element(By.XPATH , '/html/body/div[1]/div[1]/div[2]/div/div[2]/div/div/div[2]/div/div[1]/div/form/span/section/div/div/div[2]/div/div[2]/div[2]/div/text()')
                         time.sleep( 2 * 61)
                         self.sms.cancelActivation(number[1] , number[0])
                     except:
-                        break   
+                        break  
+
             if self.proxy_require:
                 proxy_used.verfied = True
                 proxy_used.save()
+
             code = driver.find_element(By.ID , 'code').send_keys(otp)
             time.sleep(.4 * random.randint(1 , 4))
-            driver.find_element(By.XPATH , '/html/body/div[1]/div[1]/div[2]/div/div[2]/div/div/div[2]/div/div[2]/div/div[1]/div/div/button').click()
+            pyautogui.press("enter")           
         except Exception as ex:
-            return "Error"
+            pass
         #Accept Terms
         acc.cookies = driver.get_cookies()
         acc.save()
         time.sleep(5)
         try:
-            element = driver.find_element(By.XPATH , '/html/body/div[1]/div[1]/div[2]/div/div[2]/div/div/div[1]/div/h1/span')
-            element = driver.find_element(By.XPATH , '/html/body/div[1]/div[1]/div[2]/div/div[2]/div/div/div[2]/div/div[2]/div/div/div[2]/div/div/button').click()     
-            element = driver.find_element(By.XPATH , '/html/body/div[1]/div[1]/div[2]/div/div[2]/div/div/div[2]/div/div[2]/div/div/div/div/button').click()     
-            element = driver.find_element(By.XPATH , '/html/body/div[1]/div[1]/div[2]/div/c-wiz/div[2]/div[2]/div/div[2]/div/div[1]/div/div/button').click()     
+            while True:
+                pyautogui.press("enter")
+                time.sleep(5)
+                try:
+                    pyautogui.locateCenterOnScreen("./Generator/media/Error.PNG" , confidence=.8)
+                    break
+                except:pass
+            # element = driver.find_element(By.XPATH , '/html/body/div[1]/div[1]/div[2]/div/div[2]/div/div/div[1]/div/h1/span')
+            # element = driver.find_element(By.XPATH , '/html/body/div[1]/div[1]/div[2]/div/div[2]/div/div/div[2]/div/div[2]/div/div/div[2]/div/div/button').click()     
+            # element = driver.find_element(By.XPATH , '/html/body/div[1]/div[1]/div[2]/div/div[2]/div/div/div[2]/div/div[2]/div/div/div/div/button').click()     
+            # element = driver.find_element(By.XPATH , '/html/body/div[1]/div[1]/div[2]/div/c-wiz/div[2]/div[2]/div/div[2]/div/div[1]/div/div/button').click()     
         except NoSuchElementException:
             return "Not Done"
         acc.verfied = True

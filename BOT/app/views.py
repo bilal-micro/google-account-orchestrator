@@ -1,6 +1,6 @@
 from django.shortcuts import render
 from django.http import HttpResponse
-from BOT.gologin.Services.generator import generator
+# from gologin.Services.generator import generator
 from django.views.decorators.csrf import csrf_exempt
 import json
 from django.db.models.functions import Cast, Coalesce
@@ -18,9 +18,9 @@ class generteView():
         account_number = data['account_number']  
         use_proxy = data['use_proxy']      
         use_vpn = data['use_vpn']
-        generate = generator(int(number_allowed) , use_proxy , use_vpn)
-        generate.generate(int(account_number))
-        generate.clear_unverfied_accounts()
+        # generate = generator(int(number_allowed) , use_proxy , use_vpn)
+        # generate.generate(int(account_number))
+        # generate.clear_unverfied_accounts()
         return HttpResponse("Done")
 
 
@@ -34,9 +34,9 @@ def testColese(request):
 
 class RateView():
     def get(request):
-        rates =  Rate.objects.all()
+        # rates =  Rate.objects.all()
         context = {}
-        context['rates'] = rates
+        # context['rates'] = rates
         return render(request , "rating.html" , context=context)
     @csrf_exempt
     def post(request):
@@ -45,6 +45,6 @@ class RateView():
         rate_link = data['rate_link']
         number_traffic = data['number_traffic'] 
         timer = data['timer']       
-        rate = RateCreator(Rate.objects.filter(link = rate_link))
-        rate.start_rate(rate_link , number_traffic , timer)
+        # rate = RateCreator(Rate.objects.filter(link = rate_link))
+        # rate.start_rate(rate_link , number_traffic , timer)
         return HttpResponse("Done")
