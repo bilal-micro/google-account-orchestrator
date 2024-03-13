@@ -5,7 +5,7 @@ from selenium.webdriver.common.by import By
 from selenium.webdriver.chrome.options import Options
 from Generator.Services.gologin_lib import GoLogin_OBJ
 from Generator.Services.gologin_lib import getRandomPort
-from gologin.models import GoLogin
+from gologin.models import goLogin as module
 import random
 import secrets
 import string
@@ -17,7 +17,7 @@ from Proxy.models import Proxy
 class RateCreator:
 
     def __init__(self , rate):
-        self.token = GoLogin.objects.all()[0].token
+        self.token = module.objects.all()[0].token
         self.rate = rate
     def profile_create(self):
         proxy = False

@@ -10,7 +10,7 @@ from VPN.models import *
 
 
 admin.site.register(Account)
-admin.site.register(GoLogin)
+admin.site.register(goLogin)
 admin.site.register(Proxy)
 admin.site.register(Rate)
 admin.site.register(RateLog)

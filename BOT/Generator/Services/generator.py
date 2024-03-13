@@ -22,9 +22,7 @@ class generator:
     random_proxy = None
     useragent_used = []
     sms = None
-    swapp = Swapper()
-    gologin = goLogin()
-    proxy = proxy()
+
     # mechanizm = IamHuman()
 
     def __init__(self , allowed_number , proxy_require , vpn_require):
@@ -32,7 +30,10 @@ class generator:
         self.allowed_number = allowed_number
         self.proxy_require = proxy_require
         self.sms = SMS(self.token_sms , allowed_number)
-
+        self.swapp = Swapper()
+        self.gologin = goLogin()
+        self.proxy = proxy()
+        
     def get_random_name(self):
         name = open("./Account/Data/names.txt" , 'r')
         data = name.readlines()

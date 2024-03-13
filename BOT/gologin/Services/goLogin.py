@@ -1,11 +1,11 @@
 from .gologin_lib import GoLogin_OBJ
-from gologin.models import GoLogin
+from gologin.models import goLogin as module
 import random
 from Proxy.Services.proxy import proxy
 
 class goLogin:
     def __init__(self):
-        self.token = GoLogin.objects.all()[0].token
+        self.token = module.objects.all().first().token
         self.proxy = proxy()
 
     def get_randrom_unique_useragent(self):
