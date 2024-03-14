@@ -17,7 +17,7 @@ class Proxy(models.Model):
     verfied = models.BooleanField(default = False)
     unique_ip = models.BooleanField(default = False)
     used = models.BooleanField(default = False)
-    region = models.CharField(max_length = 100)
+    region = models.CharField(max_length = 100 , null = True)
     objects  = ProxyManager()
 
     def __str__(self) -> str:

@@ -4,6 +4,7 @@ from django.views.decorators.csrf import csrf_exempt
 import json
 from Proxy.models import Proxy as proxies
 from Rate.Services.rate import RateCreator
+from Proxy.models import Proxy
 from Rate.models import Rate
 from Generator.Services.generator import generator
 # Create your views here.
@@ -38,3 +39,20 @@ class RateView():
         rate = RateCreator(Rate.objects.filter(link = rate_link))
         rate.start_rate(rate_link , number_traffic , timer)
         return HttpResponse("Done")
+
+@csrf_exempt
+def uploadProxy(request):
+    if request.method == 'POST':
+        proxies = request.FILES['file'].read()
+        print(proxies)
+        proxies_lines = proxies.split('\n')
+        for proxy in proxies_lines:
+            proxy_details = proxies_lines.split('\n')
+            ip = proxy_details[0]
+            port = proxy_details[1]
+            user = proxy_details[2]
+            passw = proxy_details[3]
+            Proxy.objects.create(IP = ip , Port = port , userName = user , password = passw ).save()
+        return HttpResponse(200)
+    elif request.method == 'GET':
+        return render(request , "add_proxy.html" )
