@@ -74,7 +74,7 @@ function startFunction() {
             return;
         }
     }
-    fetch('/Account/start', {
+    fetch('{% url "app:generatePost" %}', {
     method: 'POST',
     headers: {
         'Content-Type': 'application/json'

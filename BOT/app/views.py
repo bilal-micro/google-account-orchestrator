@@ -19,7 +19,11 @@ class generteView():
         account_number = data['account_number']  
         use_proxy = data['use_proxy']      
         use_vpn = data['use_vpn']
-        generate = generator(int(number_allowed) , use_proxy , use_vpn)
+        ratio = int(data['ratio'])
+        min_day = 24 * 60
+        delay_value = min_day / ratio
+
+        generate = generator(int(number_allowed) , use_proxy , use_vpn , delay_value)
         generate.generate(int(account_number))
         generate.clear_unverfied_accounts()
         return HttpResponse("Done")
@@ -45,14 +49,14 @@ def uploadProxy(request):
     if request.method == 'POST':
         proxies = request.FILES['file'].read()
         print(proxies)
-        proxies_lines = proxies.split('\n')
+        proxies_lines = str(proxies.decode()).split('\r\n')
         for proxy in proxies_lines:
-            proxy_details = proxies_lines.split('\n')
+            proxy_details = proxy.split(':')
             ip = proxy_details[0]
             port = proxy_details[1]
             user = proxy_details[2]
             passw = proxy_details[3]
-            Proxy.objects.create(IP = ip , Port = port , userName = user , password = passw ).save()
+            Proxy.objects.create(IP = ip , Port = port , userName = user , paasword = passw , unique_ip = True ).save()
         return HttpResponse(200)
     elif request.method == 'GET':
         return render(request , "add_proxy.html" )

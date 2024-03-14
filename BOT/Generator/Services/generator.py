@@ -13,7 +13,7 @@ import pyautogui
 from VPN.Services.VPNSwapper import Swapper
 from sms_activate.Services.SMSPVA import SMS
 from gologin.Services.goLogin import goLogin
-from .gologin_lib import GoLogin_OBJ
+from gologin.Services.gologin_lib import GoLogin_OBJ
 from Proxy.Services.proxy import proxy
 # from .mechanizm import IamHuman
 class generator:
@@ -25,8 +25,9 @@ class generator:
 
     # mechanizm = IamHuman()
 
-    def __init__(self , allowed_number , proxy_require , vpn_require):
+    def __init__(self , allowed_number , proxy_require , vpn_require , delay_value):
         self.vpn_require = vpn_require
+        self.delay_value = delay_value
         self.allowed_number = allowed_number
         self.proxy_require = proxy_require
         self.sms = SMS(self.token_sms , allowed_number)
@@ -105,7 +106,7 @@ class generator:
             else:
                 while driver:
                     pass
-            time.sleep(1000)
+            time.sleep(self.delay_value)
 
     def enter_data(self , driver , proxy_used , user_agent):
         months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]

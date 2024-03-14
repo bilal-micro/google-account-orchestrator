@@ -73,7 +73,7 @@
         var comboBox = document.getElementById("rate");
         var selectedIndex = comboBox.selectedIndex;
         var selectedValue = comboBox.options[selectedIndex].value;
-        fetch('/Rate/start', {
+        fetch('{% url "app:rate_start" %}', {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json'
