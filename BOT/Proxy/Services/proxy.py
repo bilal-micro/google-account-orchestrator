@@ -6,7 +6,7 @@ class proxy:
     random_proxy = None
     proxy_used = []
     def get_random_unique_proxy(self , region):
-        all_proxy = proxies.objects.checkVerfied().filter(region = region)
+        all_proxy = proxies.objects.all().filter(region = region)
         accs = Account.objects.all()
         for proxy in all_proxy:
             acc = accs.filter(proxy = proxy)

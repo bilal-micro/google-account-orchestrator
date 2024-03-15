@@ -3,8 +3,8 @@ from sys import platform
 from selenium import webdriver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.chrome.options import Options
-from Generator.Services.gologin_lib import GoLogin_OBJ
-from Generator.Services.gologin_lib import getRandomPort
+from gologin.Services.gologin_lib import GoLogin_OBJ
+from gologin.Services.gologin_lib import getRandomPort
 from gologin.models import goLogin as module
 import random
 import secrets

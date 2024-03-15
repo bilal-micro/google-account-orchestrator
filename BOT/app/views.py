@@ -56,7 +56,7 @@ def uploadProxy(request):
             port = proxy_details[1]
             user = proxy_details[2]
             passw = proxy_details[3]
-            Proxy.objects.create(IP = ip , Port = port , userName = user , paasword = passw , unique_ip = True ).save()
+            Proxy.objects.create(IP = ip , Port = port , userName = user , paasword = passw , unique_ip = True , region = "random" ).save()
         return HttpResponse(200)
     elif request.method == 'GET':
         return render(request , "add_proxy.html" )

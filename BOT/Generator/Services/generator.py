@@ -15,6 +15,8 @@ from sms_activate.Services.SMSPVA import SMS
 from gologin.Services.goLogin import goLogin
 from gologin.Services.gologin_lib import GoLogin_OBJ
 from Proxy.Services.proxy import proxy
+import pathlib
+
 # from .mechanizm import IamHuman
 class generator:
     token_sms = "***REMOVED***"
@@ -36,7 +38,7 @@ class generator:
         self.proxy = proxy()
         
     def get_random_name(self):
-        name = open("./Account/Data/names.txt" , 'r')
+        name = open("./Generator/Data/names.txt" , 'r')
         data = name.readlines()
         fname = data[random.randint(0 , 999)]
         return fname
@@ -48,7 +50,7 @@ class generator:
 
     def get_random_pass(self):
         characters = string.ascii_letters + string.digits
-        random_string = ''.join(secrets.choice(characters) for _ in range(20))
+        random_string = ''.join(secrets.choice(characters) for _ in range(random.randint(8 , 12)))
         return random_string
 
     def generate(self , number_accounts):
@@ -58,9 +60,10 @@ class generator:
                 pass
 
         for id in range(number_accounts): 
+            profile_data = self.gologin.getProfile(self.proxy_require , "random")
+
             if self.proxy_require:
-                self.random_proxy = self.proxy.get_random_unique_proxy()
-            profile_data = self.gologin.getProfile()
+                self.random_proxy = profile_data['proxy']
 
             gl = GoLogin_OBJ({
                 "token": self.gologin.getToken(),
@@ -71,10 +74,13 @@ class generator:
 
             debugger_address = gl.start()
             chrome_options.add_experimental_option("debuggerAddress", debugger_address)
-            chrome_options.add_argument('--no-sandbox')
-            driver = webdriver.Chrome(options=chrome_options)
+            print(f'--proxy-server=socks5://{self.random_proxy.IP}:{self.random_proxy.Port}')
+            chrome_options.add_argument(f'--proxy-server=http://{self.random_proxy.IP}:{self.random_proxy.Port}')
 
-            time.sleep(2)
+            chrome_options.add_argument('--no-sandbox')
+            driver = webdriver.Chrome(executable_path=f"{pathlib.Path().resolve()}\\chromedriver.exe",options=chrome_options)
+            time.sleep(4)
+            driver.get("https://accounts.google.com/signup")
 
             if self.proxy_require and self.random_proxy.userName is not None:
                 pyautogui.typewrite(self.random_proxy.userName)
@@ -123,16 +129,18 @@ class generator:
         time.sleep(8)
         element = driver.find_element(By.ID , 'gender')
         Select(element).select_by_visible_text(genders[random.randint(0 , 1)])
-        time.sleep(2 * random.randint(1 , 3))
+        time.sleep(1 * random.randint(1 , 3))
         element = driver.find_element(By.ID , 'month')
         Select(element).select_by_visible_text(months[random.randint(0 , 11)])
-        time.sleep(2 * random.randint(1 , 3))
+        time.sleep(1 * random.randint(1 , 3))
         element = driver.find_element(By.ID , 'day').send_keys(random.randint(1 , 25)) 
-        time.sleep(2 * random.randint(1 , 3))
+        time.sleep(1 * random.randint(1 , 3))
         element = driver.find_element(By.ID , 'year').send_keys(random.randint(2004 , 2008))
-        time.sleep(2 * random.randint(1 , 3))
+        time.sleep(1 * random.randint(1 , 3))
 
-        pyautogui.press('enter')
+        time.sleep(2)
+
+        pyautogui.press("enter" , presses=2 , interval=.5)
 
         time.sleep(6)
         #email select section
@@ -148,7 +156,10 @@ class generator:
             useragent = user_agent,
         )
         acc.save()
-
+        url = driver.current_url
+        if "birthdaygender" in url :
+            pyautogui.press("enter" , presses=2 , interval=.5)
+            time.sleep(2)
 
         try:
             element = driver.find_element(By.NAME , 'Username')
@@ -156,21 +167,26 @@ class generator:
             element = driver.find_element(By.CSS_SELECTOR , '.VfPpkd-LgbsSe.VfPpkd-LgbsSe-OWXEXe-k8QpJ.VfPpkd-LgbsSe-OWXEXe-dgl2Hf.nCP5yc.AjY5Oe.DuMIQc.LQeN7.qIypjc.TrZEUc.lw1w4b').click()     
         except NoSuchElementException:
             print("HERE ")
-            elements = driver.find_elements(By.CSS_SELECTOR ,'.BudEQ.rBUW7e')[2].click()
-            print(elements) 
+            try:
+                elements = driver.find_elements(By.CSS_SELECTOR ,'.BudEQ.rBUW7e')[2].click()
+            except:
+                elements = driver.find_elements(By.CSS_SELECTOR ,'.sfqPrd.rBUW7e')[2].click()
             time.sleep(2)  
             element = driver.find_element(By.NAME , 'Username')
             self.enter_data_in_field(element , f"{email}@gmail.com")
-            element = driver.find_element(By.CSS_SELECTOR , '.VfPpkd-LgbsSe.VfPpkd-LgbsSe-OWXEXe-k8QpJ.VfPpkd-LgbsSe-OWXEXe-dgl2Hf.nCP5yc.AjY5Oe.DuMIQc.LQeN7.qIypjc.TrZEUc.lw1w4b').click()     
+            # element = driver.find_element(By.CSS_SELECTOR , '.VfPpkd-LgbsSe.VfPpkd-LgbsSe-OWXEXe-k8QpJ.VfPpkd-LgbsSe-OWXEXe-dgl2Hf.nCP5yc.AjY5Oe.DuMIQc.LQeN7.qIypjc.TrZEUc.lw1w4b').click()     
         except ElementNotInteractableException:
             print("HERE ")
-            elements = driver.find_elements(By.CSS_SELECTOR ,'.BudEQ.rBUW7e')[2].click()
-            print(elements) 
+            try:
+                elements = driver.find_elements(By.CSS_SELECTOR ,'.BudEQ.rBUW7e')[2].click()
+            except:
+                elements = driver.find_elements(By.CSS_SELECTOR ,'.sfqPrd.rBUW7e')[2].click()
             time.sleep(2)  
             element = driver.find_element(By.NAME , 'Username')
             self.enter_data_in_field(element , f"{email}")
-            element = driver.find_element(By.CSS_SELECTOR , '.VfPpkd-LgbsSe.VfPpkd-LgbsSe-OWXEXe-k8QpJ.VfPpkd-LgbsSe-OWXEXe-dgl2Hf.nCP5yc.AjY5Oe.DuMIQc.LQeN7.qIypjc.TrZEUc.lw1w4b').click()     
+            # element = driver.find_element(By.CSS_SELECTOR , '.VfPpkd-LgbsSe.VfPpkd-LgbsSe-OWXEXe-k8QpJ.VfPpkd-LgbsSe-OWXEXe-dgl2Hf.nCP5yc.AjY5Oe.DuMIQc.LQeN7.qIypjc.TrZEUc.lw1w4b').click()     
 
+        pyautogui.press('enter')
 
         time.sleep(6)
 
@@ -184,6 +200,11 @@ class generator:
 
         time.sleep(8)
 
+        url = driver.current_url
+        if "Error" in url :
+            return "Error"
+        if "error" in url:
+            return "Error"
         try:
             pyautogui.locateCenterOnScreen("./Generator/media/Error.PNG" , confidence=.8)
             return "Error"
