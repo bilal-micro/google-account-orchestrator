@@ -36,9 +36,8 @@ class RateView():
         data = request.POST
         rate_link = data['link']
         number_traffic = data['number_traffic'] 
-        timer = data['timer']
         stars = data['stars']
-        ratio = data['time'] 
+        ratio = data['timer'] 
         min_day = 24 * 60
         delay_value = min_day / ratio
         content = request.FILES['file'].read()
