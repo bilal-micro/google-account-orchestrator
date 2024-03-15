@@ -8,7 +8,7 @@ from VPN.models import *
 # Register your models here.
 
 class AccountAdmin(admin.ModelAdmin):
-    list_display = [ 'userName' ,'password' , 'email','proxy' ,'cookies' ,'useragent' ,'verfied',]
+    list_display = [ 'userName' ,'password' , 'email','proxy'  ,'useragent' ,'verfied',]
 
 class ProxyAdmin(admin.ModelAdmin):
     list_display = [
@@ -61,9 +61,7 @@ class VPNAdmin(admin.ModelAdmin):
 admin.site.register(Account , AccountAdmin)
 admin.site.register(goLogin)
 admin.site.register(Proxy , ProxyAdmin)
-admin.site.register(Rate , RateAdmin)
-admin.site.register(RateLog , RateLogAdmin)
-admin.site.register(Content)
+admin.site.register(RateLog )
 admin.site.register(Category)
 admin.site.register(Number , NumberAdmin)
 admin.site.register(VPN , VPNAdmin)

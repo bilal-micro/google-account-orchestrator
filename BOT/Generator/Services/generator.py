@@ -71,12 +71,16 @@ class generator:
             })
             
             chrome_options = webdriver.ChromeOptions()   
+            email = self.get_random_email()
 
             debugger_address = gl.start()
             chrome_options.add_experimental_option("debuggerAddress", debugger_address)
+            chrome_user_data_directory = f"{pathlib.Path().resolve()}\\Generator\\Data\\accounts_data\\{email}"
+
+            chrome_options.add_argument("--user-data-dir=" + chrome_user_data_directory)
+
             print(f'--proxy-server=socks5://{self.random_proxy.IP}:{self.random_proxy.Port}')
             chrome_options.add_argument(f'--proxy-server=http://{self.random_proxy.IP}:{self.random_proxy.Port}')
-
             chrome_options.add_argument('--no-sandbox')
             driver = webdriver.Chrome(executable_path=f"{pathlib.Path().resolve()}\\chromedriver.exe",options=chrome_options)
             time.sleep(4)
@@ -92,9 +96,9 @@ class generator:
             while driver:
                 try:
                     if self.random_proxy:
-                        state = self.enter_data(driver , self.random_proxy , profile_data['userAgent'])
+                        state = self.enter_data(driver , self.random_proxy , profile_data['userAgent'] , email)
                     else:
-                        state = self.enter_data(driver , None , profile_data['userAgent'])
+                        state = self.enter_data(driver , None , profile_data['userAgent'] , email)
                 except:pass
                 if "working" not in state :
                     break
@@ -114,7 +118,7 @@ class generator:
                     pass
             time.sleep(self.delay_value)
 
-    def enter_data(self , driver , proxy_used , user_agent):
+    def enter_data(self , driver , proxy_used , user_agent , email):
         months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
         genders = ["Female" , 'Male']
         fname = self.get_random_name()
@@ -144,7 +148,6 @@ class generator:
 
         time.sleep(6)
         #email select section
-        email = self.get_random_email()
         passw = self.get_random_pass()
 
         acc = Account.objects.create(
@@ -286,6 +289,7 @@ class generator:
         except NoSuchElementException:
             return "Not Done"
         acc.verfied = True
+        acc.use_data = email
         acc.save()
         return "Done"
 

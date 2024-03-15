@@ -6,24 +6,27 @@ from selenium.webdriver.chrome.options import Options
 from gologin.Services.gologin_lib import GoLogin_OBJ
 from gologin.Services.gologin_lib import getRandomPort
 from gologin.models import goLogin as module
+from pyautogui import click, hotkey, press, size, typewrite
+
 import random
 import secrets
 import string
-import requests
+import pathlib
 from Generator.models import Account
-from ..models import Content
 from ..models import RateLog
 from Proxy.models import Proxy
+
+WIDTH, HEIGHT = size()
+
+
 class RateCreator:
 
-    def __init__(self , rate):
+    def __init__(self):
         self.token = module.objects.all()[0].token
-        self.rate = rate
-    def profile_create(self):
+
+    def profile_create(self , account):
         proxy = False
-        if(len(Proxy.objects.all()) > 0):
-            proxy = True
-            self.random_proxy = Proxy.objects.all()[random.randint(0 , len(Proxy.objects.all()))]
+        self.random_proxy = account.proxy
         gl = GoLogin_OBJ({
             "token": self.token,
             })
@@ -53,52 +56,54 @@ class RateCreator:
         return profile.get("id")
     
 
-    def start_rate(self , link , number_rates):
+    def start_rate(self , link , number_rates , number_stars , contentRates , delay_value):
         id = []
         accounts = Account.objects.all()[0 : number_rates]
-        rates = Content.objects.filter(category = self.rate.category)
+        rates = contentRates
         for i in range(number_rates):
-            id_profile = self.profile_create()
-            id.append(id_profile)
-        for i in id:
             gl = GoLogin_OBJ({
                 "token": self.token,
-                "profile_id": f"{i}",
+                "profile_id": f"{self.profile_create(accounts[i])}",
                 })
-
-            if platform == "linux" or platform == "linux2":
-                chrome_driver_path = "./chromedriver"
-            elif platform == "darwin":
-                chrome_driver_path = "./mac/chromedriver"
-            elif platform == "win32":
-                chrome_driver_path = "chromedriver.exe"
 
             debugger_address = gl.start()
             chrome_options = Options()
             chrome_options.add_experimental_option("debuggerAddress", debugger_address)
-            driver = webdriver.Chrome(executable_path=chrome_driver_path, options=chrome_options)
-            for cookie in accounts[i].cookies:
-                driver.add_cookie(cookie)
+            chrome_user_data_directory = f"{pathlib.Path().resolve()}\\Generator\\Data\\accounts_data\\{accounts[i].use_data}"
+
+            chrome_options.add_argument("--user-data-dir=" + chrome_user_data_directory)
+
+            driver = webdriver.Chrome(executable_path="chromedriver.exe", options=chrome_options)
+            time.sleep(4)
+
             driver.get(link)
             
             time.sleep(10)
-            state = self.rate(driver , self.rate.number_stars , rates[random.randint(0 , len(rates))].content)
+            state = self.rate(driver , number_stars , rates[random.randint(0 , len(rates))] , accounts[i] , number_rates , i)
             if state == "Done":
                 driver.close()
                 time.sleep(3)
                 gl.stop()
-                
-    def rate(self , driver , number_stars , content_rate):
+            time.sleep(delay_value)
+    def rate(self , driver , number_stars , content_rate , account , number_all_rates , number_rate_id):
+        time.sleep(3)
         element = driver.find_element(By.CSS_SELECTOR, '[aria-label="كتابة مراجعة"]').click()
         time.sleep(.4 * random.randint(1 ,5))
-        driver.find_element(By.CSS_SELECTOR , '[data-rating="{0}"]'.format(str(number_stars))).click()
+        
+        click(WIDTH / 2, HEIGHT / 2)                            
+        element = driver.find_element(By.CSS_SELECTOR , '.RAKQ3e.robzGe')
+        element.find_element(By.CSS_SELECTOR , '[data-rating="{0}"]'.format(str(number_stars))).click()
         time.sleep(.4 * random.randint(1 ,5))
         element = driver.find_element(By.CSS_SELECTOR, '[aria-label="كتابة مراجعة"]')
         self.enter_data_in_field(element , content_rate)
         element = driver.find_element(By.CSS_SELECTOR, '[jsaction="click:cOuCgd; mousedown:UX7yZ; mouseup:lbsD7e; mouseenter:tfO1Yc; mouseleave:JywGue; touchstart:p6p2H; touchmove:FwuNnf; touchend:yfqBxc; touchcancel:JMtRjd; focus:AHmuwe; blur:O22p3e; contextmenu:mg9Pef;mlnRJb:fLiPzd"]').click()
         RateLog.objects.create(
-            rate = self.rate,
-            content = content_rate
+            link = driver.current_url,
+            Number_traffic_all = number_all_rates,
+            number_stars = number_stars,
+            account = account , 
+            content = content_rate,
+            Number_traffic_sent = number_rate_id,
         ).save()
         return "Done"
 

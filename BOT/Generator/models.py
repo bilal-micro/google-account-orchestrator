@@ -13,6 +13,7 @@ class Account(models.Model):
 
     category = models.ForeignKey("Category" , on_delete = models.CASCADE , null = True)
 
+    use_data = models.CharField(max_length=100 , null = True)
 class Category(models.Model):
     name = models.CharField(max_length = 100)
 

@@ -49,20 +49,24 @@
 <div class="container">
     <h1>Start Traffic</h1>
     <div class="form-group">
-        <label for="rate">Rate:</label>
-        <select id="rate" name="rate">
-            {% for item in rates %}
-            <option value="{{ item.Link }}">{{ item.Link }}</option>
-            {% endfor %}
-        </select>
+        <label for="rate">Link:</label>
+        <input type="text" id="link" name="link" min="0">
     </div>
     <div class="form-group">
         <label>Number of Traffic:</label>
         <input type="number" id="traffic" name="traffic" min="0">
     </div>
     <div class="form-group">
+        <label>Number of Stars:</label>
+        <input type="number" id="stars" name="stars" min="0">
+    </div>
+    <div class="form-group">
         <label>Ratio of Rating Rate/Day:</label>
-        <input type="number" id="timer" name="timer" min="5">
+        <input type="number" id="timer" name="timer">
+    </div>
+    <div class="form-group">
+        <label>Upload Content File:</label>
+        <input type="file" id="file" name="file" title="open">
     </div>
     <button onclick="start()" id="start-button">Start</button>
 </div>
@@ -70,30 +74,34 @@
 <script>
     function start()
     {
-        var comboBox = document.getElementById("rate");
-        var selectedIndex = comboBox.selectedIndex;
-        var selectedValue = comboBox.options[selectedIndex].value;
-        fetch('{% url "app:rate_start" %}', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-            rate_link: selectedValue,
-            number_traffic: document.getElementById("traffic").value,
-            timer : document.getElementById("timer").value,
-        })
+        var fileInput = document.getElementById('file');
+        console.log(fileInput.files[0])
+
+        var file = fileInput.files[0];
+        var formData = new FormData();
+        formData.append('file', file);
+        formData.append('link', document.getElementById("link").value);
+        formData.append('number_traffic', document.getElementById("traffic").value);
+        formData.append('stars', document.getElementById("stars").value);
+        formData.append('timer', document.getElementById("timer").value);
+
+        fetch('{% url "app:ratePost" %}', {
+            method: 'POST',
+            body: formData
         })
         .then(response => {
             if (response.ok) {
-            return response.json();
-            } else {
-            throw new Error('Error: ' + response.status);
+                alert("done")
+                return response.json();
             }
+            throw new Error('Error uploading file');
         })
         .then(data => {
+            console.log(data);
         })
         .catch(error => {
+            console.error(error);
+            alert('Error uploading file: ' + error.message);
         });
     }
 

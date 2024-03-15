@@ -5,7 +5,6 @@ import json
 from Proxy.models import Proxy as proxies
 from Rate.Services.rate import RateCreator
 from Proxy.models import Proxy
-from Rate.models import Rate
 from Generator.Services.generator import generator
 # Create your views here.
 
@@ -30,19 +29,26 @@ class generteView():
     
 class RateView():
     def get(request):
-        rates =  Rate.objects.all()
         context = {}
-        context['rates'] = rates
         return render(request , "rating.html" , context=context)
     @csrf_exempt
     def post(request):
-        data = json.loads(request.body)
-        rate_link = data['rate_link']
+        data = request.POST
+        rate_link = data['link']
         number_traffic = data['number_traffic'] 
-        timer = data['timer']       
-        rate = RateCreator(Rate.objects.filter(link = rate_link))
-        rate.start_rate(rate_link , number_traffic , timer)
-        return HttpResponse("Done")
+        timer = data['timer']
+        stars = data['stars']
+        ratio = data['time'] 
+        min_day = 24 * 60
+        delay_value = min_day / ratio
+        content = request.FILES['file'].read()
+        contents = str(content.decode()).split('\r\n')
+        
+        print(request.FILES)
+        print(request.POST)
+        rate = RateCreator()
+        rate.start_rate(link=rate_link , number_rates=number_traffic , number_stars=stars, contentRates=contents , delay_value = delay_value)
+        return HttpResponse(200)
 
 @csrf_exempt
 def uploadProxy(request):
