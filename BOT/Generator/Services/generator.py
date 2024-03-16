@@ -80,7 +80,7 @@ class generator:
                 os.makedirs(chrome_user_data_directory)
             chrome_options.add_argument("--user-data-dir=" + chrome_user_data_directory)
 
-            print(f'--proxy-server=socks5://{self.random_proxy.IP}:{self.random_proxy.Port}')
+            # print(f'--proxy-server=socks5://{self.random_proxy.IP}:{self.random_proxy.Port}')
             # chrome_options.add_argument(f'--proxy-server=http://{self.random_proxy.IP}:{self.random_proxy.Port}')
             chrome_options.add_argument('--no-sandbox')
             driver = webdriver.Chrome(executable_path=f"{pathlib.Path().resolve()}\\chromedriver.exe",options=chrome_options)
