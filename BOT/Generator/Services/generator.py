@@ -16,7 +16,7 @@ from gologin.Services.goLogin import goLogin
 from gologin.Services.gologin_lib import GoLogin_OBJ
 from Proxy.Services.proxy import proxy
 import pathlib
-
+import os
 # from .mechanizm import IamHuman
 class generator:
     token_sms = "***REMOVED***"
@@ -76,21 +76,22 @@ class generator:
             debugger_address = gl.start()
             chrome_options.add_experimental_option("debuggerAddress", debugger_address)
             chrome_user_data_directory = f"{pathlib.Path().resolve()}\\Generator\\Data\\accounts_data\\{email}"
-
+            if not os.path.exists(chrome_user_data_directory):
+                os.makedirs(chrome_user_data_directory)
             chrome_options.add_argument("--user-data-dir=" + chrome_user_data_directory)
 
             print(f'--proxy-server=socks5://{self.random_proxy.IP}:{self.random_proxy.Port}')
-            chrome_options.add_argument(f'--proxy-server=http://{self.random_proxy.IP}:{self.random_proxy.Port}')
+            # chrome_options.add_argument(f'--proxy-server=http://{self.random_proxy.IP}:{self.random_proxy.Port}')
             chrome_options.add_argument('--no-sandbox')
             driver = webdriver.Chrome(executable_path=f"{pathlib.Path().resolve()}\\chromedriver.exe",options=chrome_options)
             time.sleep(4)
             driver.get("https://accounts.google.com/signup")
 
-            if self.proxy_require and self.random_proxy.userName is not None:
-                pyautogui.typewrite(self.random_proxy.userName)
-                pyautogui.press('tab')
-                pyautogui.typewrite(self.random_proxy.paasword)
-                pyautogui.press('enter')            
+            # if self.proxy_require and self.random_proxy.userName is not None:
+            #     pyautogui.typewrite(self.random_proxy.userName)
+            #     pyautogui.press('tab')
+            #     pyautogui.typewrite(self.random_proxy.paasword)
+            #     pyautogui.press('enter')            
             time.sleep(5)
             state = "working"
             while driver:
@@ -107,13 +108,14 @@ class generator:
                 driver.close()
                 self.proxy.done_use_proxy(self.random_proxy)
                 time.sleep(3) 
-            elif state == "SWAPPED":
-                driver.close()
-            elif state == "Error":
-                driver.close()
-            elif "OUT" in state:
-                driver.close()
+            # elif state == "SWAPPED":pass
+            #     # driver.close()
+            # elif state == "Error":pass
+            #     # driver.close()
+            # elif "OUT" in state:pass
+            #     # driver.close()
             else:
+                print(state)
                 while driver:
                     pass
             time.sleep(self.delay_value)
