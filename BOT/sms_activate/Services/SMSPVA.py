@@ -28,9 +28,7 @@ class SMS():
                 access_id = data[2],
                 country = 'India',
             ).save()
-            if "NO_NUMBERS" not in response.content.decode():
-                self.allowed_number-=self.allowed_number
-                break
+
             break
         return f"{data[1]}:{data[2]}"
     
@@ -47,6 +45,7 @@ class SMS():
             print(response.content)
             if "STATUS_OK" in response.content.decode():
                 otp = response.content.decode().split(':')[1]
+                self.allowed_number-=self.allowed_number
                 break
         return otp
 
