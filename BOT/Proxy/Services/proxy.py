@@ -10,8 +10,10 @@ class proxy:
         accs = Account.objects.all()
         for proxy in all_proxy:
             acc = accs.filter(proxy = proxy)
-            if acc:continue
-            else:return proxy
+            if acc or proxy.used:continue
+            else:
+                return proxy
+    
 
     def done_use_proxy(self , proxy):
         proxy.used = True

@@ -10,7 +10,7 @@ from Proxy.models import Proxy as proxies
 import undetected_chromedriver as uc
 from selenium.webdriver.support.ui import Select
 from selenium.common.exceptions import NoSuchElementException , ElementNotInteractableException
-import pyautogui
+import pyautogui 
 from VPN.Services.VPNSwapper import Swapper
 from sms_activate.Services.SMSPVA import SMS
 from gologin.Services.goLogin import goLogin
@@ -25,6 +25,7 @@ class generator:
     random_proxy = None
     useragent_used = []
     sms = None
+    WIDTH, HEIGHT = pyautogui.size()
 
     # mechanizm = IamHuman()
 
@@ -46,7 +47,7 @@ class generator:
     
     def get_random_email(self):
         characters = string.ascii_letters + string.digits
-        random_string = ''.join(secrets.choice(characters) for _ in range(10))
+        random_string = ''.join(secrets.choice(characters) for _ in range(4))
         return random_string
 
     def get_random_pass(self):
@@ -70,7 +71,7 @@ class generator:
                 "token": self.gologin.getToken(),
                 "profile_id": profile_data['id']
             })
-            
+            print(profile_data)
             chrome_options = webdriver.ChromeOptions()   
             email = self.get_random_email()
 
@@ -86,24 +87,26 @@ class generator:
             chrome_options.add_argument(f'--proxy-server=http://{self.random_proxy.IP}:{self.random_proxy.Port}')
             chrome_options.add_argument('--no-sandbox')
             driver = uc.Chrome(driver_executable_path=f"{pathlib.Path().resolve()}\\chromedriver1.exe",options=chrome_options, version_main = 122)
+            pyautogui.click(self.WIDTH / 2, self.HEIGHT / 2)
             time.sleep(4)
-            driver.get("https://accounts.google.com/signup")
+            driver.get("https://google.com/")
             print("heere1")
             if self.proxy_require and self.random_proxy.userName is not None:
                 print("here12")
                 pyautogui.typewrite(self.random_proxy.userName)
                 pyautogui.press('tab')
                 pyautogui.typewrite(self.random_proxy.paasword)
-                pyautogui.press('enter')            
+                pyautogui.press('enter')     
+                print("done")       
             time.sleep(5)
             state = "working"
             while driver:
-                try:
-                    if self.random_proxy:
-                        state = self.enter_data(driver , self.random_proxy , profile_data['userAgent'] , email)
-                    else:
-                        state = self.enter_data(driver , None , profile_data['userAgent'] , email)
-                except:pass
+                # try:
+                if self.random_proxy:
+                    state = self.enter_data(driver , self.random_proxy , profile_data['userAgent'] , email)
+                else:
+                    state = self.enter_data(driver , None , profile_data['userAgent'] , email)
+                # except:pass
                 if "working" not in state :
                     break
 
@@ -124,6 +127,31 @@ class generator:
             time.sleep(self.delay_value)
 
     def enter_data(self , driver , proxy_used , user_agent , email):
+        try:
+            driver.find_element(By.ID , 'L2AGLb').click()
+        except:
+            pass
+        time.sleep(3)
+        driver.find_element(By.CSS_SELECTOR , ".gb_Ba.gb_md.gb_Od.gb_me").click()
+        time.sleep(3)
+        try:
+            driver.find_element(By.CSS_SELECTOR , '.VfPpkd-TkwUic').click()
+            time.sleep(2)
+            driver.find_element(By.CSS_SELECTOR , '[data-value="en-US"]').click()
+        except:pass
+        time.sleep(2)
+        try:
+            driver.find_element(By.CSS_SELECTOR , ".VfPpkd-LgbsSe.VfPpkd-LgbsSe-OWXEXe-dgl2Hf.ksBjEc.lKxP2d.LQeN7.BqKGqe.eR0mzb.TrZEUc.J7pUA").click()
+        except:
+            driver.find_element(By.CSS_SELECTOR , ".VfPpkd-LgbsSe.VfPpkd-LgbsSe-OWXEXe-dgl2Hf.ksBjEc.lKxP2d.LQeN7.FliLIb.uRo0Xe.TrZEUc.Xf9GD").click()
+        time.sleep(3)
+        try:
+            driver.find_element(By.CSS_SELECTOR , ".gNVsKb.G3hhxb.VfPpkd-StrnGf-rymPhb-ibnC6b").click()
+        except:
+            driver.find_element(By.CSS_SELECTOR , ".G3hhxb.VfPpkd-StrnGf-rymPhb-ibnC6b").click()
+
+        time.sleep(4)
+
         months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
         genders = ["Female" , 'Male']
         fname = self.get_random_name()
@@ -149,7 +177,8 @@ class generator:
 
         time.sleep(2)
 
-        pyautogui.press("enter" , presses=2 , interval=.5)
+        driver.find_element(By.CSS_SELECTOR , ".VfPpkd-LgbsSe.VfPpkd-LgbsSe-OWXEXe-k8QpJ.VfPpkd-LgbsSe-OWXEXe-dgl2Hf.nCP5yc.AjY5Oe.DuMIQc.LQeN7.BqKGqe.Jskylb.TrZEUc.lw1w4b").click()
+        pyautogui.press("enter" , presses=3 , interval=.5)
 
         time.sleep(6)
         #email select section
@@ -194,7 +223,8 @@ class generator:
             self.enter_data_in_field(element , f"{fname}{year}{email}")
             # element = driver.find_element(By.CSS_SELECTOR , '.VfPpkd-LgbsSe.VfPpkd-LgbsSe-OWXEXe-k8QpJ.VfPpkd-LgbsSe-OWXEXe-dgl2Hf.nCP5yc.AjY5Oe.DuMIQc.LQeN7.qIypjc.TrZEUc.lw1w4b').click()     
 
-        pyautogui.press('enter')
+        driver.find_element(By.CSS_SELECTOR , ".VfPpkd-LgbsSe.VfPpkd-LgbsSe-OWXEXe-k8QpJ.VfPpkd-LgbsSe-OWXEXe-dgl2Hf.nCP5yc.AjY5Oe.DuMIQc.LQeN7.BqKGqe.Jskylb.TrZEUc.lw1w4b").click()
+        pyautogui.press("enter" , presses=3 , interval=.5)
 
         time.sleep(6)
 
@@ -204,7 +234,8 @@ class generator:
         element = driver.find_elements(By.CSS_SELECTOR , '.whsOnd.zHQkBf')[1]
         self.enter_data_in_field(element , passw)    
 
-        pyautogui.press("enter")
+        driver.find_element(By.CSS_SELECTOR , ".VfPpkd-LgbsSe.VfPpkd-LgbsSe-OWXEXe-k8QpJ.VfPpkd-LgbsSe-OWXEXe-dgl2Hf.nCP5yc.AjY5Oe.DuMIQc.LQeN7.BqKGqe.Jskylb.TrZEUc.lw1w4b").click()
+        pyautogui.press("enter" , presses=3 , interval=.5)
 
         time.sleep(8)
 
@@ -230,12 +261,13 @@ class generator:
                 else:
                     number = number.split(':')
                 self.enter_data_in_field(element , f"+{number[1]}")    
-                # element = driver.find_element(By.XPATH , '/html/body/div[1]/div[1]/div[2]/div/div[2]/div/div/div[2]/div/div[2]/div/div/div/div/button').click()    
-                pyautogui.press("enter") 
+
+                driver.find_element(By.CSS_SELECTOR , ".VfPpkd-LgbsSe.VfPpkd-LgbsSe-OWXEXe-k8QpJ.VfPpkd-LgbsSe-OWXEXe-dgl2Hf.nCP5yc.AjY5Oe.DuMIQc.LQeN7.BqKGqe.Jskylb.TrZEUc.lw1w4b").click()
+                pyautogui.press("enter" , presses=3 , interval=.5)
                 time.sleep(5)
 
                 try:
-                    driver.find_element(By.XPATH , '/html/body/div[1]/div[1]/div[2]/div/div[2]/div/div/div[2]/div/div[1]/div/form/span/section/div/div/div[2]/div/div[2]/div[2]/div/text()')
+                    driver.find_element(By.CSS_SELECTOR , '.Ekjuhf.Jj6Lae')
                     time.sleep( 2 * 61)
                     self.sms.cancelActivation(number[1] , number[0])
                 except:
@@ -247,20 +279,21 @@ class generator:
                 print("timer done")
                 otp = self.sms.getOTP(number[1] , number[0])
                 print(otp)
-                if otp != "STATUS_WAIT_CODE":
+                if b"WAIT" not in otp:
                     self.sms.doneActivate(number[1] , number[0])
                     break
-                back_btn = driver.find_element(By.XPATH , '/html/body/div[1]/div[1]/div[2]/div/div[2]/div/div/div[2]/div/div[2]/div/div[2]/div/div/button').click()
+                back_btn = driver.find_element(By.CSS_SELECTOR , '.VfPpkd-LgbsSe.VfPpkd-LgbsSe-OWXEXe-dgl2Hf.ksBjEc.lKxP2d.LQeN7.BqKGqe.eR0mzb.TrZEUc').click()
                 while True:
                     self.sms.cancelActivation(number[1] , number[0])
                     element = driver.find_element(By.ID , 'phoneNumberId')
                     number = self.sms.get_number(proxy_used).split(':')
                     self.enter_data_in_field(element , f"+{number[1]}")    
-                    # element = driver.find_element(By.XPATH , '/html/body/div[1]/div[1]/div[2]/div/div[2]/div/div/div[2]/div/div[2]/div/div/div/div/button').click()    
-                    pyautogui.press("enter") 
+
+                    driver.find_element(By.CSS_SELECTOR , ".VfPpkd-LgbsSe.VfPpkd-LgbsSe-OWXEXe-k8QpJ.VfPpkd-LgbsSe-OWXEXe-dgl2Hf.nCP5yc.AjY5Oe.DuMIQc.LQeN7.BqKGqe.Jskylb.TrZEUc.lw1w4b").click()
+                    pyautogui.press("enter" , presses=3 , interval=.5)
                     time.sleep(5)
                     try:
-                        driver.find_element(By.XPATH , '/html/body/div[1]/div[1]/div[2]/div/div[2]/div/div/div[2]/div/div[1]/div/form/span/section/div/div/div[2]/div/div[2]/div[2]/div/text()')
+                        driver.find_element(By.CSS_SELECTOR , '.Ekjuhf.Jj6Lae')
                         time.sleep( 2 * 61)
                         self.sms.cancelActivation(number[1] , number[0])
                     except:
@@ -270,9 +303,10 @@ class generator:
 
             code = driver.find_element(By.ID , 'code').send_keys(otp)
             time.sleep(.4 * random.randint(1 , 4))
-            pyautogui.press("enter")           
+            driver.find_element(By.CSS_SELECTOR , ".VfPpkd-LgbsSe.VfPpkd-LgbsSe-OWXEXe-k8QpJ.VfPpkd-LgbsSe-OWXEXe-dgl2Hf.nCP5yc.AjY5Oe.DuMIQc.LQeN7.BqKGqe.Jskylb.TrZEUc.lw1w4b").click()
+            pyautogui.press("enter" , presses=3 , interval=.5)
         except Exception as ex:
-            pass
+            print(ex)
         #Accept Terms
 
         acc.cookies = driver.get_cookies()
