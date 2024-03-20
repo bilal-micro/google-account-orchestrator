@@ -39,14 +39,14 @@ class RateView():
         stars = data['stars']
         ratio = data['timer'] 
         min_day = 24 * 60
-        delay_value = min_day / ratio
+        delay_value = min_day / int(ratio)
         content = request.FILES['file'].read()
         contents = str(content.decode()).split('\r\n')
         
         print(request.FILES)
         print(request.POST)
         rate = RateCreator()
-        rate.start_rate(link=rate_link , number_rates=number_traffic , number_stars=stars, contentRates=contents , delay_value = delay_value)
+        rate.start_rate(link=rate_link , number_rates=int(number_traffic) , number_stars=int(stars), contentRates=contents , delay_value = delay_value)
         return HttpResponse(200)
 
 @csrf_exempt
