@@ -19,8 +19,8 @@ class IamHuman():
              return self.youtube()
         elif rand == 3:
              return self.youtube()
-        elif rand == 5:
-            return self.gmail()
+        elif rand == 4:
+            return self.youtube()
         elif rand == 5:
             return self.google_map_search()
         elif rand == 6:

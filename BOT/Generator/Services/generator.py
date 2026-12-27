@@ -20,9 +20,13 @@ from gologin.Services.gologin_lib import GoLogin_OBJ
 from Proxy.Services.proxy import proxy
 import pathlib
 import os
+
+BOT_DIR = pathlib.Path(__file__).resolve().parents[2]
+CHROMEDRIVER_PATH = os.environ.get("CHROMEDRIVER_PATH", str(BOT_DIR / "chromedriver1.exe"))
+CHROME_VERSION_MAIN = os.environ.get("CHROME_VERSION_MAIN")
 # from .mechanizm import IamHuman
 class generator:
-    token_sms = "***REMOVED***"
+    token_sms = os.environ.get("SMS_ACTIVATE_API_KEY", "")
     allowed_number = 0
     random_proxy = None
     useragent_used = []
@@ -36,13 +40,14 @@ class generator:
         self.delay_value = delay_value
         self.allowed_number = allowed_number
         self.proxy_require = proxy_require
+        self.created_account_ids = []
         self.sms = SMS(self.token_sms , allowed_number)
         self.gologin = goLogin()
         self.proxy = proxy()
         
     def get_random_name(self):
-        name = open("./Generator/Data/names.txt" , 'r')
-        data = name.readlines()
+        with open(BOT_DIR / "Generator" / "Data" / "names.txt" , 'r') as name:
+            data = name.readlines()
         fname = data[random.randint(0 , 999)]
         return fname
     
@@ -75,15 +80,17 @@ class generator:
             # debugger_address = gl.start()
             # chrome_options.add_experimental_option("debuggerAddress", debugger_address)
 
-            chrome_user_data_directory = f"{pathlib.Path().resolve()}\\Generator\\Data\\accounts_data\\{email}"
-            if not os.path.exists(chrome_user_data_directory):
-                os.makedirs(chrome_user_data_directory)
+            chrome_user_data_directory = str(BOT_DIR / "Generator" / "Data" / "accounts_data" / email)
+            os.makedirs(chrome_user_data_directory, exist_ok=True)
             chrome_options.add_argument("--user-data-dir=" + chrome_user_data_directory)
             chrome_options.add_argument("--window-size=1024,800")
-            # print(f'--proxy-server=socks5://{self.random_proxy.IP}:{self.random_proxy.Port}')
-            chrome_options.add_argument(f'--proxy-server=http://{self.random_proxy.IP}:{self.random_proxy.Port}')
+            if self.random_proxy:
+                chrome_options.add_argument(f'--proxy-server=http://{self.random_proxy.IP}:{self.random_proxy.Port}')
             chrome_options.add_argument('--no-sandbox')
-            driver = uc.Chrome(driver_executable_path=f"{pathlib.Path().resolve()}\\chromedriver1.exe",options=chrome_options, version_main = 122)
+            chrome_kwargs = {"driver_executable_path": CHROMEDRIVER_PATH, "options": chrome_options}
+            if CHROME_VERSION_MAIN:
+                chrome_kwargs["version_main"] = int(CHROME_VERSION_MAIN)
+            driver = uc.Chrome(**chrome_kwargs)
             self.activat()
             time.sleep(4)
             driver.get("https://google.com/")
@@ -110,9 +117,10 @@ class generator:
                 # except:pass
                 if "working" not in state :
                     break
-            if 'state' == "Done":
+            if state == "Done":
                 # driver.close()
-                self.proxy.done_use_proxy(self.random_proxy)
+                if self.random_proxy:
+                    self.proxy.done_use_proxy(self.random_proxy)
         
                 time.sleep(3) 
             # elif state == "SWAPPED":pass
@@ -271,6 +279,7 @@ class generator:
             useragent = user_agent,
         )
         acc.save()
+        self.created_account_ids.append(acc.id)
         self.activat()
         # password
         if self.checkLoaded(driver):
@@ -326,8 +335,7 @@ class generator:
                 time.sleep(125)
                 print("timer done")
                 otp = self.sms.getOTP(number[1] , number[0])
-                print(otp)
-                if "WAIT" not in otp:
+                if otp and "WAIT" not in otp and "TIMEOUT" not in otp and "ERROR" not in otp:
                     self.sms.doneActivate(number[1] , number[0])
                     break
                 try:
@@ -461,7 +469,7 @@ class generator:
         if "error" in url:
             return "Error"
         try:
-            pyautogui.locateCenterOnScreen("./Generator/media/Error.PNG" , confidence=.8)
+            pyautogui.locateCenterOnScreen(str(BOT_DIR / "Generator" / "media" / "Error.PNG") , confidence=.8)
             return "Error"
         except:pass
         return 'good'
@@ -485,232 +493,12 @@ class generator:
         except Exception as e:
             print("Page load failed , Check ur connectio X(")
 
-    # def username(self , driver):
-    #     fname = self.get_random_name()
-    #     element = driver.find_element(By.ID , 'firstName')
-    #     self.enter_data_in_field(element , fname)
-    #     element = driver.find_element(By.ID , 'lastName')
-    #     self.enter_data_in_field(element , self.get_random_name())
-    #     time.sleep(4)
-
-    # def google(self , driver):
-    #     try:
-    #         driver.find_element(By.ID , 'L2AGLb').click()
-    #     except:
-    #         pass
-    #     time.sleep(3)
-    #     driver.find_element(By.CSS_SELECTOR , ".gb_Ba.gb_md.gb_Od.gb_me").click()
-    #     time.sleep(3)
-    #     try:
-    #         driver.find_element(By.CSS_SELECTOR , '.VfPpkd-TkwUic').click()
-    #         time.sleep(2)
-    #         driver.find_element(By.CSS_SELECTOR , '[data-value="en-US"]').click()
-    #     except:pass
-    #     time.sleep(2)
-    #     try:
-    #         driver.find_element(By.CSS_SELECTOR , ".VfPpkd-LgbsSe.VfPpkd-LgbsSe-OWXEXe-dgl2Hf.ksBjEc.lKxP2d.LQeN7.BqKGqe.eR0mzb.TrZEUc.J7pUA").click()
-    #     except:
-    #         driver.find_element(By.CSS_SELECTOR , ".VfPpkd-LgbsSe.VfPpkd-LgbsSe-OWXEXe-dgl2Hf.ksBjEc.lKxP2d.LQeN7.FliLIb.uRo0Xe.TrZEUc.Xf9GD").click()
-    #     time.sleep(3)
-    #     try:
-    #         driver.find_element(By.CSS_SELECTOR , ".gNVsKb.G3hhxb.VfPpkd-StrnGf-rymPhb-ibnC6b").click()
-    #     except:
-    #         driver.find_element(By.CSS_SELECTOR , ".G3hhxb.VfPpkd-StrnGf-rymPhb-ibnC6b").click()
-
-    # def birthdate_gender(self , driver):
-    #     months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
-    #     genders = ["Female" , 'Male']        
-    #     year = random.randint(2004 , 2008)
-    #     time.sleep(8)
-    #     element = driver.find_element(By.ID , 'gender')
-    #     Select(element).select_by_visible_text(genders[random.randint(0 , 1)])
-    #     time.sleep(1 * random.randint(1 , 3))
-    #     element = driver.find_element(By.ID , 'month')
-    #     Select(element).select_by_visible_text(months[random.randint(0 , 11)])
-    #     time.sleep(1 * random.randint(1 , 3))
-    #     element = driver.find_element(By.ID , 'day').send_keys(random.randint(1 , 25)) 
-    #     time.sleep(1 * random.randint(1 , 3))
-    #     element = driver.find_element(By.ID , 'year').send_keys(year)
-    #     time.sleep(1 * random.randint(1 , 3))
-
-    # def emailF(self , driver , email):
-    #     try:
-    #         element = driver.find_element(By.NAME , 'Username')
-    #         self.enter_data_in_field(element , f"{email}")
-    #         #element = driver.find_element(By.CSS_SELECTOR , '.VfPpkd-LgbsSe.VfPpkd-LgbsSe-OWXEXe-k8QpJ.VfPpkd-LgbsSe-OWXEXe-dgl2Hf.nCP5yc.AjY5Oe.DuMIQc.LQeN7.qIypjc.TrZEUc.lw1w4b').click()     
-    #     except NoSuchElementException:
-    #         print("HERE ")
-    #         try:
-    #             elements = driver.find_elements(By.CSS_SELECTOR ,'.BudEQ.rBUW7e')[0]
-    #             elements.click()
-    #             try:
-    #                 email = elements.find_element(By.CSS_SELECTOR , '.d3GVvd.jGAaxb')
-    #             except:
-    #                 email = elements.find_element(By.CSS_SELECTOR , '.dJVBl.wIAG6d')
-    #         except:
-    #             elements = driver.find_elements(By.CSS_SELECTOR ,'.sfqPrd.rBUW7e')
-    #             elements.click()
-    #             try:
-    #                 email = elements.find_element(By.CSS_SELECTOR , '.d3GVvd.jGAaxb').text
-    #             except:
-    #                 email = elements.find_element(By.CSS_SELECTOR , '.dJVBl.wIAG6d').text
-    #         time.sleep(2)  
-    #         # element = driver.find_element(By.NAME , 'Username')
-    #         # self.enter_data_in_field(element , f"{fname}{year}{email}@gmail.com")
-    #         # element = driver.find_element(By.CSS_SELECTOR , '.VfPpkd-LgbsSe.VfPpkd-LgbsSe-OWXEXe-k8QpJ.VfPpkd-LgbsSe-OWXEXe-dgl2Hf.nCP5yc.AjY5Oe.DuMIQc.LQeN7.qIypjc.TrZEUc.lw1w4b').click()     
-    #     except ElementNotInteractableException:
-    #         print("HERE ")
-    #         try:
-    #             elements = driver.find_elements(By.CSS_SELECTOR ,'.BudEQ.rBUW7e')[1]
-    #             elements.click()
-    #             try:
-    #                 email = elements.find_element(By.CSS_SELECTOR , '.d3GVvd.jGAaxb').text
-    #             except:
-    #                 email = elements.find_element(By.CSS_SELECTOR , '.dJVBl.wIAG6d').text
-                    
-    #         except:
-    #             elements = driver.find_elements(By.CSS_SELECTOR ,'.sfqPrd.rBUW7e')[1]
-    #             elements.click()
-    #             try:
-    #                 email = elements.find_element(By.CSS_SELECTOR , '.d3GVvd.jGAaxb').text
-    #             except:
-    #                 email = elements.find_element(By.CSS_SELECTOR , '.dJVBl.wIAG6d').text
-    #         time.sleep(2)  
-    #         # element = driver.find_element(By.NAME , 'Username')
-    #         # self.enter_data_in_field(element , f"{fname}{year}{email}")
-    #         # element = driver.find_element(By.CSS_SELECTOR , '.VfPpkd-LgbsSe.VfPpkd-LgbsSe-OWXEXe-k8QpJ.VfPpkd-LgbsSe-OWXEXe-dgl2Hf.nCP5yc.AjY5Oe.DuMIQc.LQeN7.qIypjc.TrZEUc.lw1w4b').click()     
-    #     return email
-    
-    # def password(self , driver , passw):
-    #     time.sleep(6)
-
-    #     element = driver.find_elements(By.CSS_SELECTOR , '.whsOnd.zHQkBf')[0]
-    #     self.enter_data_in_field(element , passw)            
-        
-    #     element = driver.find_elements(By.CSS_SELECTOR , '.whsOnd.zHQkBf')[1]
-    #     self.enter_data_in_field(element , passw)   
-
-    # def phoneNumber(self , driver):
-    #     try:
-    #         while True:
-    #             element = driver.find_element(By.ID , 'phoneNumberId')
-    #             element.clear()
-    #             if self.allowed_number == 0:
-    #                 return "OUT OF Number"
-    #             number = self.sms.get_number(proxy_used)
-    #             if "SWAPPED" in number and self.vpn_require and not self.proxy_require:
-    #             else:
-    #                 number = number.split(':')
-    #             self.enter_data_in_field(element , f"+{number[1]}")    
-
-    #             try:
-    #                 driver.find_element(By.CSS_SELECTOR , ".VfPpkd-LgbsSe.VfPpkd-LgbsSe-OWXEXe-k8QpJ.VfPpkd-LgbsSe-OWXEXe-dgl2Hf.nCP5yc.AjY5Oe.DuMIQc.LQeN7.BqKGqe.Jskylb.TrZEUc.lw1w4b").click()
-    #             except:
-    #                 driver.find_element(By.CSS_SELECTOR , ".VfPpkd-LgbsSe.VfPpkd-LgbsSe-OWXEXe-k8QpJ.VfPpkd-LgbsSe-OWXEXe-dgl2Hf.nCP5yc.AjY5Oe.DuMIQc.LQeN7.qIypjc.TrZEUc.lw1w4b").click()
-    #             pyautogui.press("enter" , presses=3 , interval=.5)
-    #             time.sleep(5)
-
-    #             try:
-    #                 try:
-    #                     driver.find_element(By.CSS_SELECTOR , '.Ekjuhf.Jj6Lae')
-    #                 except:
-    #                     driver.find_element(By.CSS_SELECTOR , '.o6cuMc.Jj6Lae')
-    #                 time.sleep( 2 * 61)
-    #                 self.sms.cancelActivation(number[1] , number[0])
-    #             except:
-    #                 break   
-
-    #         otp = ""
-    #         while True:
-    #             time.sleep( 2 * 61)
-    #             print("timer done")
-    #             otp = self.sms.getOTP(number[1] , number[0])
-    #             print(otp)
-    #             if b"WAIT" not in otp:
-    #                 self.sms.doneActivate(number[1] , number[0])
-    #                 break
-    #             try:
-    #                 back_btn = driver.find_element(By.CSS_SELECTOR , '.VfPpkd-LgbsSe.VfPpkd-LgbsSe-OWXEXe-dgl2Hf.ksBjEc.lKxP2d.LQeN7.BqKGqe.eR0mzb.TrZEUc').click()
-    #             except:
-    #                 back_btn = driver.find_element(By.CSS_SELECTOR , '.VfPpkd-LgbsSe.VfPpkd-LgbsSe-OWXEXe-dgl2Hf.ksBjEc.lKxP2d.LQeN7.uRo0Xe.TrZEUc.lw1w4b').click()
-    #             while True:
-    #                 self.sms.cancelActivation(number[1] , number[0])
-    #                 element = driver.find_element(By.ID , 'phoneNumberId')
-    #                 element.clear()
-    #                 number = self.sms.get_number(proxy_used).split(':')
-    #                 self.enter_data_in_field(element , f"+{number[1]}")    
-
-    #                 try:
-    #                     driver.find_element(By.CSS_SELECTOR , ".VfPpkd-LgbsSe.VfPpkd-LgbsSe-OWXEXe-k8QpJ.VfPpkd-LgbsSe-OWXEXe-dgl2Hf.nCP5yc.AjY5Oe.DuMIQc.LQeN7.BqKGqe.Jskylb.TrZEUc.lw1w4b").click()
-    #                 except:
-    #                     driver.find_element(By.CSS_SELECTOR , ".VfPpkd-LgbsSe.VfPpkd-LgbsSe-OWXEXe-k8QpJ.VfPpkd-LgbsSe-OWXEXe-dgl2Hf.nCP5yc.AjY5Oe.DuMIQc.LQeN7.qIypjc.TrZEUc.lw1w4b").click()
-    #                 pyautogui.press("enter" , presses=3 , interval=.5)
-    #                 time.sleep(5)
-    #                 try:
-    #                     try:
-    #                         driver.find_element(By.CSS_SELECTOR , '.Ekjuhf.Jj6Lae')
-    #                     except:
-    #                         driver.find_element(By.CSS_SELECTOR , '.o6cuMc.Jj6Lae')
-    #                     time.sleep( 2 * 61)
-    #                     self.sms.cancelActivation(number[1] , number[0])
-    #                 except:
-    #                     break  
-
-
-
-    #         code = driver.find_element(By.ID , 'code')
-    #         code.clear()
-    #         code.send_keys(otp)
-    #         time.sleep(.4 * random.randint(1 , 4))
-    #         try:
-    #             driver.find_element(By.CSS_SELECTOR , ".VfPpkd-LgbsSe.VfPpkd-LgbsSe-OWXEXe-k8QpJ.VfPpkd-LgbsSe-OWXEXe-dgl2Hf.nCP5yc.AjY5Oe.DuMIQc.LQeN7.BqKGqe.Jskylb.TrZEUc.lw1w4b").click()
-    #         except:
-    #             driver.find_element(By.CSS_SELECTOR , ".VfPpkd-LgbsSe.VfPpkd-LgbsSe-OWXEXe-k8QpJ.VfPpkd-LgbsSe-OWXEXe-dgl2Hf.nCP5yc.AjY5Oe.DuMIQc.LQeN7.qIypjc.TrZEUc.lw1w4b").click()
-    #         pyautogui.press("enter" , presses=3 , interval=.5)
-    #     except Exception as ex:
-    #         print(ex)
-    
-    # def terms(self , driver):
-    #     try:
-    #         pyautogui.press("enter")
-    #         time.sleep(5)
-    #         try:
-    #             item = driver.find_element(By.CSS_SELECTOR , ".VfPpkd-LgbsSe.VfPpkd-LgbsSe-OWXEXe-k8QpJ.VfPpkd-LgbsSe-OWXEXe-dgl2Hf.nCP5yc.AjY5Oe.DuMIQc.LQeN7.qIypjc.TrZEUc.lw1w4b").click()
-    #         except:pass
-    #         try:
-    #             item = driver.find_element(By.ID , "selectioni8").click()
-    #             item = driver.find_element(By.CSS_SELECTOR , ".VfPpkd-LgbsSe.VfPpkd-LgbsSe-OWXEXe-k8QpJ.VfPpkd-LgbsSe-OWXEXe-dgl2Hf.nCP5yc.AjY5Oe.DuMIQc.LQeN7.qIypjc.TrZEUc.lw1w4b").click()
-    #         except:
-    #             pass
-    #         time.sleep(3)
-    #         try:
-    #             item = driver.find_element(By.ID , "selectionc3").click()
-    #             item = driver.find_element(By.CSS_SELECTOR , ".VfPpkd-LgbsSe.VfPpkd-LgbsSe-OWXEXe-k8QpJ.VfPpkd-LgbsSe-OWXEXe-dgl2Hf.nCP5yc.AjY5Oe.DuMIQc.LQeN7.qIypjc.TrZEUc.lw1w4b").click()
-    #         except:
-    #             pass
-    #         time.sleep(3)
-    #         try:
-    #             item = driver.find_element(By.CSS_SELECTOR , ".VfPpkd-LgbsSe.VfPpkd-LgbsSe-OWXEXe-k8QpJ.VfPpkd-LgbsSe-OWXEXe-dgl2Hf.nCP5yc.AjY5Oe.DuMIQc.LQeN7.qIypjc.TrZEUc.lw1w4b").click()
-    #         except:
-    #             pass
-    #         time.sleep(3)
-    #         try:
-    #             item = driver.find_element(By.CSS_SELECTOR , ".VfPpkd-LgbsSe.VfPpkd-LgbsSe-OWXEXe-k8QpJ.VfPpkd-LgbsSe-OWXEXe-dgl2Hf.nCP5yc.AjY5Oe.DuMIQc.LQeN7.qIypjc.TrZEUc.lw1w4b").click()
-    #         except:
-    #             pass   
-
-    #         try:
-    #             pyautogui.locateCenterOnScreen("./Generator/media/Error.PNG" , confidence=.8)
-    #         except:pass 
-    #     except NoSuchElementException:
-    #         return "Not Done"
-        
     def enter_data_in_field(self , element , data):
         for char in data :
             element.send_keys(char)
             time.sleep(.4 * random.randint(1 , 3))
 
     def clear_unverfied_accounts(self):
-        accs = Account.objects.filter(verfied = False)
-        for acc in accs:
-            acc.delete()
+        if not self.created_account_ids:
+            return
+        Account.objects.filter(verfied = False, id__in = self.created_account_ids).delete()

@@ -30,6 +30,55 @@
         </div>
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
 
+        <script>
+            function getCookie(name) {
+                let cookieValue = null;
+                if (document.cookie && document.cookie !== "") {
+                    const cookies = document.cookie.split(";");
+                    for (let i = 0; i < cookies.length; i++) {
+                        const cookie = cookies[i].trim();
+                        if (cookie.substring(0, name.length + 1) === (name + "=")) {
+                            cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                            break;
+                        }
+                    }
+                }
+                return cookieValue;
+            }
+
+            async function parseApiResponse(response) {
+                const contentType = response.headers.get("content-type") || "";
+                const isJson = contentType.includes("application/json");
+                if (response.redirected || !isJson) {
+                    if (response.redirected || response.status === 401 || response.url.includes("/login")) {
+                        throw new Error("Session expired — please log in.");
+                    }
+                    if (response.status === 403) {
+                        throw new Error("CSRF verification failed — please reload the page and try again.");
+                    }
+                    throw new Error("Unexpected non-JSON response (HTTP " + response.status + "). Please reload or log in.");
+                }
+                let data;
+                try {
+                    data = await response.json();
+                } catch (err) {
+                    throw new Error("Invalid JSON response from server.");
+                }
+                if (!response.ok) {
+                    throw new Error(data && data.error ? data.error : "Request failed (HTTP " + response.status + ").");
+                }
+                return data;
+            }
+
+            function showFormStatus(el, message, kind) {
+                if (!el) return;
+                el.className = "alert alert-" + (kind || "info") + " mt-3 mb-0";
+                el.setAttribute("role", kind === "danger" ? "alert" : "status");
+                el.textContent = message;
+                el.classList.remove("d-none");
+            }
+        </script>
+
         {% block content%}
         <div>
 
@@ -37,23 +86,20 @@
         {% endblock %}
 
         <script>
-            // Get the button
             var scrollToTopBtn = document.getElementById("scrollToTopBtn");
-        
-            // When the user scrolls down 20px from the top of the document, show the button
-            window.onscroll = function() {
-                if (document.body.scrollTop > 20 || document.documentElement.scrollTop > 20) {
-                    scrollToTopBtn.style.display = "block";
-                } else {
-                    scrollToTopBtn.style.display = "none";
-                }
-            };
-        
-            // When the user clicks on the button, scroll to the top of the document
-            scrollToTopBtn.addEventListener("click", function() {
-                document.body.scrollTop = 0; // For Safari
-                document.documentElement.scrollTop = 0; // For Chrome, Firefox, IE and Opera
-            });
+            if (scrollToTopBtn) {
+                window.addEventListener("scroll", function () {
+                    if (document.body.scrollTop > 20 || document.documentElement.scrollTop > 20) {
+                        scrollToTopBtn.style.display = "block";
+                    } else {
+                        scrollToTopBtn.style.display = "none";
+                    }
+                });
+                scrollToTopBtn.addEventListener("click", function () {
+                    document.body.scrollTop = 0;
+                    document.documentElement.scrollTop = 0;
+                });
+            }
         </script>
     </body>
 </html>

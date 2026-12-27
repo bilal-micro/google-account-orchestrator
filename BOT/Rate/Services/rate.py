@@ -15,9 +15,14 @@ from selenium.webdriver.support import expected_conditions as EC
 import secrets
 import string
 import pathlib
+import os
 from Generator.models import Account
 from ..models import RateLog
 from Proxy.models import Proxy
+
+BOT_DIR = pathlib.Path(__file__).resolve().parents[2]
+CHROMEDRIVER_PATH = os.environ.get("CHROMEDRIVER_PATH", str(BOT_DIR / "chromedriver1.exe"))
+CHROME_VERSION_MAIN = os.environ.get("CHROME_VERSION_MAIN")
 
 WIDTH, HEIGHT = size()
 
@@ -26,7 +31,8 @@ class RateCreator:
     WIDTH, HEIGHT = pyautogui.size()
 
     def __init__(self):
-        self.token = module.objects.all()[0].token
+        row = module.objects.all().first()
+        self.token = row.token if row and row.token else os.environ.get("GOLOGIN_API_TOKEN", "")
 
     def profile_create(self , account):
         proxy = False
@@ -48,7 +54,7 @@ class RateCreator:
                 'host': self.random_proxy.IP,
                 'port': self.random_proxy.Port,
                 'username': self.random_proxy.userName,
-                'password': self.random_proxy.password,
+                'password': self.random_proxy.paasword,
             },
             "webRTC": {
                 "mode": "alerted",
@@ -70,20 +76,21 @@ class RateCreator:
             #     "profile_id": f"{self.profile_create(accounts[i])}",
             #     })
             random_proxy = accounts[i].proxy
-            print(random_proxy.userName)
             # debugger_address = gl.start()
             chrome_options = Options()
             # chrome_options.add_experimental_option("debuggerAddress", debugger_address)
-            chrome_user_data_directory = f"{pathlib.Path().resolve()}\\Generator\\Data\\accounts_data\\{accounts[i].use_data}"
+            chrome_user_data_directory = str(BOT_DIR / "Generator" / "Data" / "accounts_data" / str(accounts[i].use_data))
 
             chrome_options.add_argument("--user-data-dir=" + chrome_user_data_directory)
             pyautogui.click(self.WIDTH / 2, self.HEIGHT / 2)
-            chrome_options.add_argument("--user-data-dir=" + chrome_user_data_directory)
             chrome_options.add_argument("--window-size=1024,800")
             # print(f'--proxy-server=socks5://{self.random_proxy.IP}:{self.random_proxy.Port}')
             chrome_options.add_argument(f'--proxy-server=http://{random_proxy.IP}:{random_proxy.Port}')
             chrome_options.add_argument('--no-sandbox')
-            driver = uc.Chrome(driver_executable_path=f"{pathlib.Path().resolve()}\\chromedriver1.exe",options=chrome_options, version_main = 122)
+            chrome_kwargs = {"driver_executable_path": CHROMEDRIVER_PATH, "options": chrome_options}
+            if CHROME_VERSION_MAIN:
+                chrome_kwargs["version_main"] = int(CHROME_VERSION_MAIN)
+            driver = uc.Chrome(**chrome_kwargs)
             pyautogui.sleep(5)
             driver.get("https://www.google.com")
             pyautogui.sleep(2)
@@ -108,8 +115,6 @@ class RateCreator:
             time.sleep(delay_value)
 
     def rate(self , driver , number_stars , content_rate , account , number_all_rates , number_rate_id):
-        
-            # <button role="tab" class="hh2c6 G7m0Af" aria-label="Reviews for İstanbul Üniversitedi Dİş Hekimliği Fakültesi Vezneciler Klinikleri" aria-selected="true" data-tab-index="1" jsaction="pane.wfvdle4tabs.tabClick; mousedown:pane.wfvdle4tabs.dragTabs; focus:pane.wfvdle4tabs.focus" jslog="145620; track:click;" style="flex: 0 0 calc(33.3333%);"><div class="EIgkw OyjIsf"></div><div class="LRkQ2"><div class="G4Y5Vc OyjIsf"></div><div class="Gpq6kf fontTitleSmall">Reviews</div><div class="a52Cae"></div></div></button>
             WebDriverWait(driver, 20).until(EC.presence_of_all_elements_located((By.TAG_NAME, "body")))
             pyautogui.sleep(9)
             print("Page fully loaded!")
@@ -128,12 +133,12 @@ class RateCreator:
             pyautogui.press("enter")
             try:
                 pyautogui.sleep(3)
-                x , y = pyautogui.locateCenterOnScreen("./Rate/Services/textarea.PNG" , confidence=.7)
+                x , y = pyautogui.locateCenterOnScreen(str(BOT_DIR / "Rate" / "Services" / "textarea.PNG") , confidence=.7)
                 pyautogui.click(x , y)
                 pyautogui.sleep(3)
                 pyautogui.typewrite(content_rate , interval=.3)
                 pyautogui.sleep(1)
-                x , y = pyautogui.locateCenterOnScreen("./Rate/Services/postbtn.PNG" , confidence=.7)
+                x , y = pyautogui.locateCenterOnScreen(str(BOT_DIR / "Rate" / "Services" / "postbtn.PNG") , confidence=.7)
                 pyautogui.click(x , y)
             except Exception as e:
                 print(e)

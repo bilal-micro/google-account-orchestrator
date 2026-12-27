@@ -18,7 +18,8 @@
     <label>User VPN:</label>
     <input type="checkbox" id="useVPN" name="useVPN">
     <br>
-    <button onclick="startFunction()">Start</button>
+    <button onclick="startFunction()" id="start-button" type="button">Start</button>
+    <div id="statusMessage" class="alert d-none mt-3 mb-0" role="status" aria-live="polite"></div>
 </div>
 
 <style>
@@ -67,17 +68,26 @@ button:hover {
 </style>
 <script>
 function startFunction() {
-    console.log(document.getElementById("useProxy").checked)
+    var statusEl = document.getElementById("statusMessage");
+    var startButton = document.getElementById("start-button");
+    const csrfToken = getCookie("csrftoken");
+    if (!csrfToken) {
+        showFormStatus(statusEl, "Security token missing — please reload the page.", "danger");
+        return;
+    }
     if(!document.getElementById("useProxy").checked){
         alert("Dont Be number account up to 10 and refresh vpn every time")
         if(document.getElementById("numberAccount").value == 0){
             return;
         }
     }
+    if (startButton) startButton.disabled = true;
     fetch('{% url "app:generatePost" %}', {
     method: 'POST',
+    credentials: 'same-origin',
     headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        'X-CSRFToken': csrfToken
     },
     body: JSON.stringify({
         number_allowed: document.getElementById("numberField").value,
@@ -87,16 +97,15 @@ function startFunction() {
         ratio : document.getElementById("numberAccountPerDay").value,
     })
     })
-    .then(response => {
-        if (response.ok) {
-        return response.json();
-        } else {
-        throw new Error('Error: ' + response.status);
-        }
-    })
+    .then(parseApiResponse)
     .then(data => {
+        showFormStatus(statusEl, "Generation started/completed successfully.", "success");
     })
     .catch(error => {
+        showFormStatus(statusEl, error.message, "danger");
+    })
+    .finally(() => {
+        if (startButton) startButton.disabled = false;
     });
 }
 </script>

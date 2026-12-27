@@ -11,33 +11,44 @@
         <input type="file" id="file" name="file" title="open">
     </div>
     <button  id="start-button">Start</button>
+    <div id="statusMessage" class="alert d-none mt-3 mb-0" role="status" aria-live="polite"></div>
 </div>
 <script>
     document.getElementById('start-button').addEventListener("click" , function () {
+        var statusEl = document.getElementById("statusMessage");
+        var startButton = document.getElementById("start-button");
+        const csrfToken = getCookie("csrftoken");
+        if (!csrfToken) {
+            showFormStatus(statusEl, "Security token missing — please reload the page.", "danger");
+            return;
+        }
         var fileInput = document.getElementById('file');
-        console.log(fileInput.files[0])
-
         var file = fileInput.files[0];
+        if (!file) {
+            showFormStatus(statusEl, "Please select a file before starting.", "danger");
+            return;
+        }
         var formData = new FormData();
         formData.append('file', file);
 
+        if (startButton) startButton.disabled = true;
         fetch('{% url "app:uploadProxy" %}', {
             method: 'POST',
+            credentials: 'same-origin',
+            headers: {
+                'X-CSRFToken': csrfToken
+            },
             body: formData
         })
-        .then(response => {
-            if (response.ok) {
-                alert("done")
-                return response.json();
-            }
-            throw new Error('Error uploading file');
-        })
+        .then(parseApiResponse)
         .then(data => {
-            console.log(data);
+            showFormStatus(statusEl, "Uploaded " + (data.created ?? 0) + " proxies.", "success");
         })
         .catch(error => {
-            console.error(error);
-            alert('Error uploading file: ' + error.message);
+            showFormStatus(statusEl, error.message, "danger");
+        })
+        .finally(() => {
+            if (startButton) startButton.disabled = false;
         });
     })
 </script>

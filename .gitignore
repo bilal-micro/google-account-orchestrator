@@ -2,9 +2,18 @@
 *.log
 *.pot
 *.pyc
-__pycache__
+__pycache__/
 db.sqlite3
+*.sqlite3
 media
+
+# Local secrets and environment
+.env
+.env.*
+!.env.example
+
+# Driver binaries and local build artifacts
+*.exe
 
 # Backup files # 
 *.bak 

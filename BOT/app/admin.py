@@ -7,62 +7,57 @@ from sms_activate.models import *
 from VPN.models import *
 # Register your models here.
 
+
 class AccountAdmin(admin.ModelAdmin):
-    list_display = [ 'userName' ,'password' , 'email','proxy'  ,'useragent' ,'verfied',]
+    list_display = ['userName', 'password', 'email', 'proxy', 'useragent', 'verfied']
+
 
 class ProxyAdmin(admin.ModelAdmin):
     list_display = [
-            'IP' ,
-            'Port' ,
-            'userName',
-            'paasword' ,
-            'verfied',
-            'unique_ip' ,
-            'used',
-            'region' 
+        'IP',
+        'Port',
+        'userName',
+        'paasword',
+        'verfied',
+        'unique_ip',
+        'used',
+        'region',
     ]
 
-class RateAdmin(admin.ModelAdmin):
-    list_display = [
-            'Link',
-            'Number_traffic',
-            'number_stars',
-            'category'
-    ]
 
 class RateLogAdmin(admin.ModelAdmin):
     list_display = [
-        'rate' ,
-        'content' 
+        'Link',
+        'Number_traffic_all',
+        'Number_traffic_sent',
+        'number_stars',
+        'account',
+        'content',
+        'time',
     ]
 
-class ContentAdmin(admin.ModelAdmin):
-    list_display = [
-            'content',
-            'category' 
-    ]
 
 class NumberAdmin(admin.ModelAdmin):
     list_display = [
         'phoneNumber',
         'country',
-        'access_id' 
+        'access_id',
     ]
+
 
 class VPNAdmin(admin.ModelAdmin):
     list_display = [
         'vpn_name',
-        'connect_btn' ,
-        'disconnect_btn' ,
-        'id_window' 
+        'connect_btn',
+        'disconnect_btn',
+        'id_window',
     ]
 
 
-admin.site.register(Account , AccountAdmin)
+admin.site.register(Account, AccountAdmin)
 admin.site.register(goLogin)
-admin.site.register(Proxy , ProxyAdmin)
-admin.site.register(RateLog )
+admin.site.register(Proxy, ProxyAdmin)
+admin.site.register(RateLog, RateLogAdmin)
 admin.site.register(Category)
-admin.site.register(Number , NumberAdmin)
-admin.site.register(VPN , VPNAdmin)
-
+admin.site.register(Number, NumberAdmin)
+admin.site.register(VPN, VPNAdmin)

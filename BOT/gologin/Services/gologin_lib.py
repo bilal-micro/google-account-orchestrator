@@ -480,7 +480,6 @@ class GoLogin_OBJ(object):
         self.profile_name = profile.get('name')
         if self.profile_name == None:
             print('empty profile name')
-            print('profile=', profile)
             exit()
 
         gologin = self.convertPreferences(profile)
@@ -625,7 +624,6 @@ class GoLogin_OBJ(object):
             json={'isNewCloudBrowser': self.is_new_cloud_browser, 'isHeadless': self.is_cloud_headless}
         ).content.decode('utf-8')
         response = json.loads(responseJson)
-        print('profileResponse', response)
 
         remote_orbita_url = 'https://' + self.profile_id + '.orbita.gologin.com'
         if self.is_new_cloud_browser:
