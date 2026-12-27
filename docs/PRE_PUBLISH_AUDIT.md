@@ -1,4 +1,4 @@
-# Pre-Publish Audit — Google-BOT-Python
+# Pre-Publish Audit — google-account-orchestrator
 
 > Read-only audit of `main` @ `e7bcd89`. **No application code was modified.**
 > All credential values below are **redacted**; only file paths and line numbers are given so you can rotate or remove them yourself.

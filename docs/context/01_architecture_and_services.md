@@ -1,6 +1,6 @@
 # 01 — Architecture & Services
 
-> Read-only deep dive for `Google-BOT-Python` @ `e7bcd89`. Every symbol and endpoint below was verified from the repository. Secrets are redacted.
+> Read-only deep dive for `google-account-orchestrator` @ `e7bcd89`. Every symbol and endpoint below was verified from the repository. Secrets are redacted.
 
 ## 1. Application Composition
 

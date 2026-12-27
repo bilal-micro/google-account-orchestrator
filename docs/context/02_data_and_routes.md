@@ -1,6 +1,6 @@
 # 02 — Data Models, Migrations & Routes
 
-> Read-only reference for `Google-BOT-Python` @ `e7bcd89`. Verified directly from models, migrations, views, urls, templates, and read-only SQLite row counts.
+> Read-only reference for `google-account-orchestrator` @ `e7bcd89`. Verified directly from models, migrations, views, urls, templates, and read-only SQLite row counts.
 
 ## 1. Entity-Relationship Overview
 

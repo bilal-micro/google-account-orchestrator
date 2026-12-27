@@ -1,11 +1,11 @@
-# Project Context Pack — Google-BOT-Python
+# Project Context Pack — google-account-orchestrator
 
 > **Status:** Archived educational architecture study (2024). Read-only documentation of `main` @ `e7bcd89`.
 > **Safety:** All credentials are redacted in this pack. See [`PRE_PUBLISH_AUDIT.md`](PRE_PUBLISH_AUDIT.md) for rotation and history-purge steps. Use only for learning about browser automation architecture.
 
 ## 1. Executive Overview
 
-`Google-BOT-Python` is a Django 5.0 web application that acts as a local control plane for two desktop browser-automation workflows:
+`google-account-orchestrator` is a Django 5.0 web application that acts as a local control plane for two desktop browser-automation workflows:
 
 1. **Account generation** — creates isolated Chrome profiles, assigns fingerprints and proxies, walks through a multi-page signup form, acquires an OTP from SMS-Activate, and marks the account verified.
 2. **Review submission** — reopens stored browser profiles, authenticates through the assigned HTTP proxy, navigates to a Google Maps URL, and posts ratings/reviews using Selenium plus PyAutoGUI screen matching.

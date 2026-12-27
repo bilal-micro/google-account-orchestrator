@@ -294,7 +294,7 @@ export default function FlowSimulator() {
             <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-400/35 bg-cyan-400/10 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-cyan-300">
               Archived Architecture Study · Read-only
             </span>
-            <h1 className="mt-2 text-2xl font-bold tracking-tight">Google-BOT-Python — Flow Simulator</h1>
+            <h1 className="mt-2 text-2xl font-bold tracking-tight">google-account-orchestrator — Flow Simulator</h1>
             <p className="mt-1 max-w-2xl text-sm leading-relaxed text-slate-400">
               Interactive reconstruction of the verified Django + Selenium pipeline: GoLogin fingerprint profiles, proxy pool
               allocation, SMS OTP polling, and PyAutoGUI review submission. Packet paths follow real call edges from{" "}

@@ -1,5 +1,5 @@
 {
-  "title": "Google-BOT-Python",
+  "title": "google-account-orchestrator",
   "tagline": "Django-controlled browser automation lab: GoLogin fingerprints, proxy/VPN rotation, SMS OTP verification, and Selenium + PyAutoGUI review workflows.",
   "githubDescription": "Django + Selenium automation platform integrating GoLogin fingerprinting, proxy/VPN rotation, SMS OTP verification, and Google Maps review logging.",
   "githubTopics": [

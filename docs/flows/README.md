@@ -1,6 +1,6 @@
-# Excalidraw Flow Suite — Google-BOT-Python
+# Excalidraw Flow Suite — google-account-orchestrator
 
-Four focused, editable Excalidraw v2 diagrams documenting the verified architecture of `Google-BOT-Python` @ `e7bcd89`. All files are pure JSON, use bound text and arrow bindings, and were validated for unique IDs and zero dangling references.
+Four focused, editable Excalidraw v2 diagrams documenting the verified architecture of `google-account-orchestrator` @ `e7bcd89`. All files are pure JSON, use bound text and arrow bindings, and were validated for unique IDs and zero dangling references.
 
 ## How to Open
 

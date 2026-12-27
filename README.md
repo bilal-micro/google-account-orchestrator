@@ -1,4 +1,4 @@
-# Google-BOT-Python
+# google-account-orchestrator
 
 **A Django-controlled browser automation lab that orchestrates GoLogin fingerprint profiles, proxy/VPN rotation, SMS OTP verification, and Selenium + PyAutoGUI Google account and Maps review workflows.**
 
@@ -176,7 +176,7 @@ sequenceDiagram
 ## Annotated Directory Structure
 
 ```text
-Google-BOT-Python/
+google-account-orchestrator/
 ├── README.md                     # This document
 ├── .env.example                  # Env var template (active + recommended)
 ├── docs/
@@ -262,7 +262,7 @@ python manage.py runserver 127.0.0.1:8000
 
 ## Demo Showcase
 
-![Google-BOT-Python — Standard Account Flow animated simulation](showcase/demo-simulator.svg)
+![google-account-orchestrator — Standard Account Flow animated simulation](showcase/demo-simulator.svg)
 
 - **Animated simulation SVGs (GitHub-safe):** [`showcase/demo-simulator.svg`](showcase/demo-simulator.svg) (Standard Account Flow), [`showcase/demo-review-flow.svg`](showcase/demo-review-flow.svg) (Review Campaign Burst), and [`showcase/demo-recovery-flow.svg`](showcase/demo-recovery-flow.svg) (Failure & Recovery Path) — pure SVG + SMIL, no scripts or external assets.
 - **Interactive simulator (no build step):** open [`showcase/demo.html`](showcase/demo.html) directly in a browser — pick Standard Account Flow, Review Campaign Burst (Paced Batch), or Failure & Recovery, then Play/Pause/Reset with live packet animation and event log.
@@ -273,14 +273,14 @@ python manage.py runserver 127.0.0.1:8000
 <details>
 <summary><strong>Scenario 2 — Review Campaign Burst (Paced Batch)</strong> · animated SVG</summary>
 
-![Google-BOT-Python — Review Campaign Burst animated simulation](showcase/demo-review-flow.svg)
+![google-account-orchestrator — Review Campaign Burst animated simulation](showcase/demo-review-flow.svg)
 
 </details>
 
 <details>
 <summary><strong>Scenario 3 — Failure &amp; Recovery Path</strong> · animated SVG</summary>
 
-![Google-BOT-Python — Failure & Recovery Path animated simulation](showcase/demo-recovery-flow.svg)
+![google-account-orchestrator — Failure & Recovery Path animated simulation](showcase/demo-recovery-flow.svg)
 
 </details>
 
