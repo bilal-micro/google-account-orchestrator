@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Google-BOT-Python — Interactive Architecture Flow Simulator</title>
+<style>
+  :root {
+    --bg: #070b14;
+    --panel: rgba(17, 24, 39, 0.72);
+    --panel-strong: rgba(13, 19, 33, 0.92);
+    --border: rgba(99, 130, 180, 0.22);
+    --text: #e6edf7;
+    --muted: #8ea0bd;
+    --accent: #4cc9f0;
+    --accent-2: #7c5cff;
+    --ok: #2dd4bf;
+    --warn: #fbbf24;
+    --err: #fb7185;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    --sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; min-height: 100%; }
+  body {
+    font-family: var(--sans);
+    color: var(--text);
+    background:
+      radial-gradient(1200px 600px at 10% -10%, rgba(76, 201, 240, 0.16), transparent 60%),
+      radial-gradient(900px 500px at 100% 0%, rgba(124, 92, 255, 0.16), transparent 55%),
+      var(--bg);
+    padding: 24px;
+  }
+  .app { max-width: 1360px; margin: 0 auto; }
+  header { display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: flex-start; }
+  .brand h1 { margin: 0 0 6px; font-size: 22px; letter-spacing: -0.02em; }
+  .brand p { margin: 0; color: var(--muted); font-size: 13px; max-width: 720px; line-height: 1.5; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--accent); border: 1px solid rgba(76, 201, 240, 0.35);
+    background: rgba(76, 201, 240, 0.08); padding: 4px 9px; border-radius: 999px;
+  }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 18px 0 14px; }
+  button {
+    font-family: var(--sans); cursor: pointer; border-radius: 10px;
+    border: 1px solid var(--border); background: rgba(255,255,255,0.04);
+    color: var(--text); padding: 9px 14px; font-size: 13px; font-weight: 600;
+    transition: transform .12s ease, border-color .12s ease, background .12s ease;
+  }
+  button:hover { border-color: rgba(76, 201, 240, 0.55); background: rgba(76, 201, 240, 0.1); }
+  button:active { transform: translateY(1px); }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  button.active { border-color: var(--accent); background: rgba(76, 201, 240, 0.16); color: #dff9ff; }
+  button.primary { background: linear-gradient(135deg, rgba(76,201,240,.25), rgba(124,92,255,.25)); border-color: rgba(76,201,240,.5); }
+  .progress-wrap { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .progress-track { flex: 1; height: 6px; border-radius: 999px; background: rgba(148, 163, 184, 0.16); overflow: hidden; }
+  .progress-fill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width .35s ease; }
+  .progress-label { font-family: var(--mono); font-size: 12px; color: var(--muted); min-width: 116px; text-align: right; }
+  .grid { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(320px, 0.9fr); gap: 18px; align-items: stretch; }
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 16px;
+    backdrop-filter: blur(8px); box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
+    min-width: 0;
+  }
+  .canvas-card { padding: 12px; position: relative; overflow: hidden; }
+  .canvas-card::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background-image: linear-gradient(rgba(120, 150, 200, 0.06) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(120, 150, 200, 0.06) 1px, transparent 1px);
+    background-size: 32px 32px; mask-image: radial-gradient(circle at 50% 45%, black, transparent 85%);
+  }
+  svg#flow { width: 100%; height: auto; display: block; position: relative; z-index: 1; }
+  .log-card { padding: 14px 14px 8px; display: flex; flex-direction: column; max-height: 700px; }
+  .log-card h2 { margin: 0 0 4px; font-size: 14px; letter-spacing: 0.02em; }
+  .log-card .sub { margin: 0 0 10px; color: var(--muted); font-size: 12px; line-height: 1.45; }
+  .log-list { overflow-y: auto; padding-right: 4px; flex: 1; min-height: 280px; }
+  .log-entry {
+    border: 1px solid rgba(99, 130, 180, 0.18); border-radius: 10px;
+    background: rgba(6, 10, 20, 0.55); padding: 9px 10px; margin-bottom: 8px;
+    animation: fadeIn .25s ease both;
+  }
+  .log-entry .top { display: flex; gap: 8px; align-items: center; margin-bottom: 4px; flex-wrap: wrap; }
+  .log-entry .step-no { font-family: var(--mono); font-size: 10px; color: var(--accent); }
+  .log-entry .title { font-size: 12px; font-weight: 700; }
+  .log-entry .detail { font-size: 12px; color: #b9c7db; line-height: 1.45; }
+  .log-entry pre {
+    margin: 6px 0 0; padding: 6px 8px; border-radius: 7px; background: rgba(0, 0, 0, 0.35);
+    color: #9fe8ff; font-family: var(--mono); font-size: 11px; line-height: 1.4;
+    white-space: pre-wrap; word-break: break-word;
+  }
+  .pill { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; padding: 2px 7px; border-radius: 999px; border: 1px solid transparent; }
+  .pill.ok { color: var(--ok); border-color: rgba(45,212,191,.4); background: rgba(45,212,191,.08); }
+  .pill.info { color: var(--accent); border-color: rgba(76,201,240,.4); background: rgba(76,201,240,.08); }
+  .pill.warn { color: var(--warn); border-color: rgba(251,191,36,.4); background: rgba(251,191,36,.08); }
+  .pill.err { color: var(--err); border-color: rgba(251,113,133,.4); background: rgba(251,113,133,.08); }
+  .log-empty { color: var(--muted); font-size: 12px; padding: 18px 6px; line-height: 1.5; }
+  .footnote { color: var(--muted); font-size: 11px; line-height: 1.5; margin-top: 12px; }
+  code { font-family: var(--mono); font-size: 11px; color: #bde9ff; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  @media (max-width: 980px) {
+    body { padding: 14px; }
+    .grid { grid-template-columns: 1fr; }
+    .log-card { max-height: 420px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .progress-fill, .log-entry { transition: none; animation: none; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="badge">Archived Architecture Study · Read-only</div>
+      <h1>Google-BOT-Python — Flow Simulator</h1>
+      <p>
+        Interactive reconstruction of the verified Django + Selenium pipeline: GoLogin fingerprint profiles,
+        proxy pool allocation, SMS OTP polling, and PyAutoGUI review submission. Packet paths follow real
+        call edges from <code>BOT/</code>; payloads are illustrative and contain no live credentials.
+      </p>
+    </div>
+    <div class="badge">Zero dependencies · works from file://</div>
+  </header>
+
+  <div class="controls" role="toolbar" aria-label="Scenario controls">
+    <button id="scenario-0" class="active" data-scenario="0">1 · Standard Account Flow</button>
+    <button id="scenario-1" data-scenario="1">2 · Review Campaign Burst (Paced Batch)</button>
+    <button id="scenario-2" data-scenario="2">3 · Failure &amp; Recovery Path</button>
+    <span style="flex:1"></span>
+    <button id="playBtn" class="primary" aria-label="Play or pause">Pause</button>
+    <button id="resetBtn" aria-label="Reset simulation">Reset</button>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
+    <div id="progressLabel" class="progress-label">Step 0 / 0</div>
+  </div>
+
+  <div class="grid">
+    <section class="card canvas-card" aria-label="Architecture diagram">
+      <svg id="flow" viewBox="0 0 880 560" role="img" aria-label="Google-BOT-Python architecture flow"></svg>
+    </section>
+    <aside class="card log-card" aria-label="Live event log">
+      <h2>Live Event Log</h2>
+      <p class="sub">Selected scenario: <strong id="scenarioName">Standard Account Flow</strong>. Sequential execution — no hidden queues.</p>
+      <div id="logList" class="log-list" aria-live="polite">
+        <div class="log-empty">Press <strong>Play</strong> (or wait for auto-play) to trace the selected scenario.</div>
+      </div>
+      <p class="footnote">Diagram reflects synchronous Django views and <code>time.sleep</code> pacing. No Celery, Redis, Docker, or async workers exist in the repository.</p>
+    </aside>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const NODES = [
+    { id: "operator", x: 30, y: 60, w: 190, h: 70, title: "Operator UI", sub: "generating.html", layer: "client" },
+    { id: "views", x: 335, y: 60, w: 190, h: 70, title: "Django Views", sub: "app/views.py", layer: "api" },
+    { id: "generator", x: 640, y: 60, w: 200, h: 70, title: "Generator Engine", sub: "generator.py", layer: "service" },
+    { id: "proxy", x: 30, y: 240, w: 190, h: 70, title: "Proxy / VPN Layer", sub: "proxy.py · VPNSwapper", layer: "service" },
+    { id: "gologin", x: 335, y: 240, w: 190, h: 70, title: "GoLogin Profile API", sub: "goLogin.py · api.gologin.com", layer: "external" },
+    { id: "rate", x: 640, y: 240, w: 200, h: 70, title: "RateCreator", sub: "rate.py", layer: "service" },
+    { id: "chrome", x: 30, y: 420, w: 190, h: 70, title: "Chrome + PyAutoGUI", sub: "undetected-chromedriver", layer: "service" },
+    { id: "sms", x: 335, y: 420, w: 190, h: 70, title: "SMS-Activate API", sub: "SMSPVA.py · sms-activate.org", layer: "external" },
+    { id: "db", x: 640, y: 420, w: 200, h: 70, title: "SQLite DB", sub: "Account · Proxy · RateLog", layer: "data" }
+  ];
+
+  const EDGES = {
+    "operator-views":    { d: "M 220 95 C 265 95, 290 95, 335 95" },
+    "views-generator":   { d: "M 525 95 C 570 95, 595 95, 640 95" },
+    "views-rate":        { d: "M 460 130 C 500 180, 560 210, 640 265" },
+    "views-proxy":       { d: "M 335 112 C 285 150, 250 235, 220 270" },
+    "views-db":          { d: "M 470 130 C 520 390, 590 450, 640 455" },
+    "generator-gologin": { d: "M 690 130 C 640 175, 580 230, 525 270" },
+    "generator-proxy":   { d: "M 645 72 C 420 30, 190 130, 125 240" },
+    "generator-chrome":  { d: "M 690 130 C 580 260, 300 380, 185 420" },
+    "generator-sms":     { d: "M 720 130 C 690 230, 560 330, 470 420" },
+    "generator-db":      { d: "M 770 130 C 820 200, 820 350, 760 420" },
+    "gologin-proxy":     { d: "M 335 275 L 220 275" },
+    "rate-chrome":       { d: "M 640 290 C 480 345, 310 400, 220 440" },
+    "rate-db":           { d: "M 740 310 C 760 350, 760 385, 745 420" },
+    "chrome-db":         { d: "M 220 455 L 640 455" },
+    "sms-db":            { d: "M 525 455 L 640 455" },
+    "views-sms":         { d: "M 430 130 C 430 240, 430 320, 430 420" }
+  };
+
+  const LAYER = {
+    client:   { fill: "#0e2a44", stroke: "#1971c2", text: "#d0ebff" },
+    api:      { fill: "#0f3020", stroke: "#2f9e44", text: "#d3f9d8" },
+    service:  { fill: "#231842", stroke: "#6741d9", text: "#e5dbff" },
+    data:     { fill: "#3a200c", stroke: "#e8590c", text: "#ffe8cc" },
+    external: { fill: "#1e242b", stroke: "#7c8a9a", text: "#f1f3f5" }
+  };
+
+  const SCENARIOS = [
+    {
+      name: "Standard Account Flow",
+      intro: "POST /generate_start → GoLogin → proxy allocation → Chrome signup → SMS OTP → Account verified.",
+      steps: [
+        { node: "operator", edge: "operator-views", title: "POST /generate_start", detail: "generating.html sends JSON from the Generate form.", payload: { number_allowed: 5, account_number: 3, use_proxy: true, use_vpn: false, ratio: 24 }, status: "info" },
+        { node: "views", edge: "views-generator", title: "generteView.post", detail: "delay_value = 1440 / ratio; constructs generator(...) and calls generate(account_number).", payload: { delay_value: 60, generator: "generator(5, true, false, 60)" }, status: "info" },
+        { node: "gologin", edge: "generator-gologin", title: "goLogin.getProfile()", detail: "Creates GoLogin profile via POST api.gologin.com/browser after random fingerprint lookup.", payload: { token: "•••• (gologin_gologin.token)", browserType: "chrome", os: "win", proxyEnabled: true }, status: "info" },
+        { node: "proxy", edge: "gologin-proxy", title: "proxy.get_random_unique_proxy()", detail: "Selects a Proxy matching (verfied | unique_ip) & used=False, not attached to an Account.", payload: { IP: "203.0.113.10", Port: "8080", region: "random", unused: true }, status: "info" },
+        { node: "chrome", edge: "generator-chrome", title: "uc.Chrome() launch", detail: "Launches Chrome with --user-data-dir under Generator/Data/accounts_data/<email> and --proxy-server.", payload: { args: ["--user-data-dir=.../accounts_data/<email>", "--proxy-server=http://203.0.113.10:8080", "--no-sandbox"], version_main: 122 }, status: "info" },
+        { node: "chrome", edge: null, title: "enter_data() signup steps", detail: "Locale/cookies → name → birthday/gender → username → Account row created → password.", payload: { userName: "<random name>", email: "<name><year><id>@gmail.com", cookies: "[...]", verfied: false }, status: "info" },
+        { node: "db", edge: "generator-db", title: "Account.objects.create()", detail: "Persists account immediately with verfied=False and proxy reference.", payload: { model: "Generator.Account", verfied: false, use_data: null }, status: "info" },
+        { node: "sms", edge: "generator-sms", title: "SMS.get_number()", detail: "Random country; GET sms-activate.org handler_api getNumber(service=go).", payload: { country: "England (16)", response: "ACCESS_NUMBER:<id>:<phone>" }, status: "info" },
+        { node: "sms", edge: "sms-db", title: "OTP poll + confirm", detail: "sleep(125) → getOTP until STATUS_OK; doneActivate(status=6); Number row persisted.", payload: { poll_interval_s: 125, status: "6", otp: "<redacted>" }, status: "ok" },
+        { node: "db", edge: "generator-db", title: "Verify & cleanup", detail: "Account.verfied=True, use_data=id; Proxy.verfied=True; clear_unverfied_accounts() deletes remaining verfied=False rows.", payload: { Account: { verfied: true, use_data: "<profile-id>" }, Proxy: { verfied: true } }, status: "ok" },
+        { node: "operator", edge: "operator-views", title: "HttpResponse('Done')", detail: "View returns plain text; template response.json() raises a client-side parse error (documented mismatch).", payload: { body: "Done", template_expects: "application/json" }, status: "warn" }
+      ]
+    },
+    {
+      name: "Review Campaign Burst (Paced Batch)",
+      intro: "Sequential verified accounts reopen stored Chrome profiles and submit reviews via PyAutoGUI, then sleep(delay_value).",
+      steps: [
+        { node: "operator", edge: "operator-views", title: "POST /rate_start (multipart)", detail: "rating.html uploads link, number_traffic, stars, timer, and a newline-delimited review file.", payload: { link: "https://maps.google.com/...", number_traffic: 3, stars: 5, timer: 48, file: "reviews.txt" }, status: "info" },
+        { node: "views", edge: "views-rate", title: "RateView.post", detail: "Decodes file, splits by \\r\\n, computes delay_value = 1440 / timer, prints FILES/POST.", payload: { delay_value: 30, reviews_loaded: 1, logged: ["request.FILES", "request.POST"] }, status: "info" },
+        { node: "db", edge: "rate-db", title: "Verified account slice", detail: "RateCreator.start_rate selects Account.filter(verfied=True)[:number_rates].", payload: { queryset: "Account.objects.filter(verfied=True)[0:3]", count: 3 }, status: "info" },
+        { node: "chrome", edge: "rate-chrome", title: "Restore Chrome profile", detail: "Reuses --user-data-dir from Account.use_data and account.proxy; version_main=122, sequential launches.", payload: { user_data_dir: "Generator/Data/accounts_data/<use_data>", proxy: "http://203.0.113.10:8080" }, status: "info" },
+        { node: "chrome", edge: null, title: "Proxy dialog via PyAutoGUI", detail: "driver.get(google.com) then PyAutoGUI types proxy userName, Tab, paasword, Enter.", payload: { username: "<proxy user>", password: "••••" }, status: "info" },
+        { node: "rate", edge: "views-rate", title: "Open target Maps URL", detail: "driver.get(link); rate() waits for body, clicks Reviews tab and 'Write a review'.", payload: { url: "<target link>", selectors: ["[role=tab]", "[aria-label='Write a review']"] }, status: "info" },
+        { node: "chrome", edge: "rate-chrome", title: "Star + review submission", detail: "Tabs/Enter for stars; image-matches textarea.PNG and postbtn.PNG (confidence=.7); types contentRates[0].", payload: { stars: 5, templates: ["textarea.PNG", "postbtn.PNG"], content: "<review text>" }, status: "ok" },
+        { node: "db", edge: "rate-db", title: "RateLog.objects.create()", detail: "Writes Link, Number_traffic_all, Number_traffic_sent, number_stars, account FK, content, time.", payload: { model: "Rate.RateLog", Number_traffic_sent: 0, number_stars: 5 }, status: "ok" },
+        { node: "rate", edge: "rate-chrome", title: "Paced loop", detail: "time.sleep(delay_value) after each account; next account launches sequentially in the same request thread.", payload: { delay_value: 30, loop: "next account i+1" }, status: "info" },
+        { node: "operator", edge: null, title: "HttpResponse(200)", detail: "Empty body returned after the batch; rating.html calls response.json() and throws (documented mismatch).", payload: { status: 200, body: "" }, status: "warn" }
+      ]
+    },
+    {
+      name: "Failure & Recovery Path",
+      intro: "SMS-Activate error codes, phone rejection retries, and unverified account cleanup.",
+      steps: [
+        { node: "operator", edge: "operator-views", title: "POST /generate_start", detail: "Small number_allowed budget; no VPN (Swapper is not wired into active generator flow).", payload: { number_allowed: 1, account_number: 2, use_proxy: true, use_vpn: false, ratio: 24 }, status: "info" },
+        { node: "sms", edge: "views-sms", title: "SMS.get_number() → NO_BALANCE", detail: "API returns NO_BALANCE; get_number maps it to 'NO FUNDS'.", payload: { response: "NO_BALANCE", mapped: "NO FUNDS" }, status: "err" },
+        { node: "sms", edge: null, title: "SMS.cancelAll()", detail: "Loops access_ids with setStatus(status=8); on EARLY_CANCEL_DENIED sleeps 125s then retries; waits for ACCESS_CANCEL.", payload: { action: "setStatus", status: 8, retry_delay_s: 125 }, status: "warn" },
+        { node: "chrome", edge: "generator-chrome", title: "Phone rejected by signup", detail: "Selenium detects .Ekjuhf.Jj6Lae / .o6cuMc.Jj6Lae; sleeps random delay and reacquires another number.", payload: { error_selector: ".Ekjuhf.Jj6Lae", next: "get_number()" }, status: "warn" },
+        { node: "sms", edge: "generator-sms", title: "OTP poll returns WAIT", detail: "getOTP loops on WAIT; generator clicks back, calls cancelActivation(status=8), and reacquires a number.", payload: { status: "WAIT", action: "cancelActivation", next: "get_number()" }, status: "warn" },
+        { node: "chrome", edge: "generator-chrome", title: "checkError() aborts account", detail: "'Error' in URL or Generator/media/Error.PNG detected → enter_data returns 'Error'; browser loop stops for that account.", payload: { url_contains: "error", template: "Error.PNG", result: "Error" }, status: "err" },
+        { node: "db", edge: "generator-db", title: "clear_unverfied_accounts()", detail: "After the batch, deletes ALL Account rows with verfied=False (including rows not created in this run).", payload: { query: "Account.objects.filter(verfied=False)", side_effect: "global delete" }, status: "warn" }
+      ]
+    }
+  ];
+
+  const STATUS_LABEL = {
+    idle: "Idle", active: "Processing", ok: "Success", warn: "Retry / Warn", err: "Error", info: "Processing"
+  };
+  const STATUS_CLASS = {
+    idle: "idle", active: "info", ok: "ok", info: "info", warn: "warn", err: "err"
+  };
+
+  const svg = document.getElementById("flow");
+  const NS = "http://www.w3.org/2000/svg";
+  const logList = document.getElementById("logList");
+  const progressFill = document.getElementById("progressFill");
+  const progressLabel = document.getElementById("progressLabel");
+  const scenarioName = document.getElementById("scenarioName");
+  const playBtn = document.getElementById("playBtn");
+  const resetBtn = document.getElementById("resetBtn");
+
+  let currentScenario = 0;
+  let stepIndex = -1;
+  let playing = true;
+  let timer = null;
+  let raf = null;
+
+  function el(name, attrs = {}) {
+    const node = document.createElementNS(NS, name);
+    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+    return node;
+  }
+  function h(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  const defs = el("defs");
+  const glow = el("filter", { id: "glow", x: "-60%", y: "-60%", width: "220%", height: "220%" });
+  glow.appendChild(el("feGaussianBlur", { stdDeviation: "3.2", result: "blur" }));
+  const merge = el("feMerge");
+  merge.appendChild(el("feMergeNode", { in: "blur" }));
+  merge.appendChild(el("feMergeNode", { in: "SourceGraphic" }));
+  glow.appendChild(merge);
+  defs.appendChild(glow);
+  const marker = el("marker", { id: "arrow", viewBox: "0 0 10 10", refX: "8.5", refY: "5", markerWidth: "7", markerHeight: "7", orient: "auto-start-reverse" });
+  marker.appendChild(el("path", { d: "M 0 0 L 10 5 L 0 10 z", fill: "#38506e" }));
+  defs.appendChild(marker);
+  svg.appendChild(defs);
+
+  const edgeLayer = el("g", { id: "edge-layer" });
+  const nodeLayer = el("g", { id: "node-layer" });
+  const packetLayer = el("g", { id: "packet-layer" });
+  svg.appendChild(edgeLayer);
+  svg.appendChild(nodeLayer);
+  svg.appendChild(packetLayer);
+
+  const edgeBase = {};
+  const edgeActive = {};
+  for (const [id, def] of Object.entries(EDGES)) {
+    const base = el("path", { d: def.d, fill: "none", stroke: "#26364d", "stroke-width": "1.6", "marker-end": "url(#arrow)" });
+    edgeLayer.appendChild(base);
+    const active = el("path", { d: def.d, fill: "none", stroke: "#4cc9f0", "stroke-width": "2.6", opacity: "0", filter: "url(#glow)" });
+    edgeLayer.appendChild(active);
+    edgeBase[id] = base;
+    edgeActive[id] = active;
+  }
+
+  const nodeEls = {};
+  const nodeStatusEls = {};
+  for (const n of NODES) {
+    const g = el("g", { transform: `translate(${n.x}, ${n.y})` });
+    const palette = LAYER[n.layer];
+    const rect = el("rect", { width: n.w, height: n.h, rx: "13", fill: palette.fill, stroke: palette.stroke, "stroke-width": "1.8" });
+    g.appendChild(rect);
+    const title = el("text", { x: n.w / 2, y: 28, "text-anchor": "middle", fill: palette.text, "font-size": "13", "font-weight": "700", "font-family": "Inter, system-ui, sans-serif" });
+    title.textContent = n.title;
+    g.appendChild(title);
+    const sub = el("text", { x: n.w / 2, y: 45, "text-anchor": "middle", fill: "#9fb2cc", "font-size": "9.5", "font-family": "ui-monospace, monospace" });
+    sub.textContent = n.sub;
+    g.appendChild(sub);
+    const statusBg = el("rect", { x: n.w / 2 - 34, y: n.h - 18, width: "68", height: "14", rx: "7", fill: "rgba(2, 6, 14, 0.6)", stroke: "#33465f", "stroke-width": "1" });
+    g.appendChild(statusBg);
+    const statusText = el("text", { x: n.w / 2, y: n.h - 8, "text-anchor": "middle", fill: "#8ea0bd", "font-size": "8.5", "font-weight": "700", "letter-spacing": ".04em", "font-family": "ui-monospace, monospace" });
+    statusText.textContent = "IDLE";
+    g.appendChild(statusText);
+    nodeLayer.appendChild(g);
+    nodeEls[n.id] = { g, rect, statusBg, statusText, palette };
+    nodeStatusEls[n.id] = statusText;
+  }
+
+  function setNodeStatus(id, status) {
+    const refs = nodeEls[id];
+    if (!refs) return;
+    const colors = { idle: "#8ea0bd", active: "#4cc9f0", info: "#4cc9f0", ok: "#2dd4bf", warn: "#fbbf24", err: "#fb7185" };
+    const labels = { idle: "IDLE", active: "PROCESSING", info: "PROCESSING", ok: "SUCCESS", warn: "RETRY/WARN", err: "ERROR" };
+    const color = colors[status] || colors.idle;
+    refs.statusText.textContent = labels[status] || "IDLE";
+    refs.statusText.setAttribute("fill", color);
+    refs.statusBg.setAttribute("stroke", color);
+    refs.statusBg.setAttribute("width", status === "idle" ? "68" : "94");
+    refs.statusBg.setAttribute("x", refs.rect.getAttribute("width") / 2 - (status === "idle" ? 34 : 47));
+    refs.rect.setAttribute("stroke-width", status === "idle" ? "1.8" : "2.6");
+    if (status === "idle") refs.rect.setAttribute("filter", "");
+    else refs.rect.setAttribute("filter", "url(#glow)");
+  }
+
+  function resetNodes() {
+    for (const n of NODES) {
+      const refs = nodeEls[n.id];
+      refs.rect.setAttribute("stroke", refs.palette.stroke);
+      refs.rect.setAttribute("fill", refs.palette.fill);
+      refs.rect.setAttribute("stroke-width", "1.8");
+      refs.rect.setAttribute("filter", "");
+      setNodeStatus(n.id, "idle");
+    }
+    for (const id of Object.keys(edgeActive)) {
+      edgeActive[id].setAttribute("opacity", "0");
+      edgeBase[id].setAttribute("stroke", "#26364d");
+    }
+    packetLayer.innerHTML = "";
+  }
+
+  function animatePacket(edgeId, duration = 780) {
+    const path = edgeActive[edgeId];
+    if (!path) return;
+    path.setAttribute("opacity", "1");
+    edgeBase[edgeId].setAttribute("stroke", "#4cc9f0");
+    const len = path.getTotalLength();
+    const circle = el("circle", { r: "4.5", fill: "#e6fbff", filter: "url(#glow)" });
+    const halo = el("circle", { r: "9", fill: "rgba(76,201,240,0.22)" });
+    packetLayer.appendChild(halo);
+    packetLayer.appendChild(circle);
+    const start = performance.now();
+    const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) {
+      const p = path.getPointAtLength(len);
+      circle.setAttribute("cx", p.x); circle.setAttribute("cy", p.y);
+      halo.setAttribute("cx", p.x); halo.setAttribute("cy", p.y);
+      return;
+    }
+    cancelAnimationFrame(raf);
+    function frame(now) {
+      const t = Math.min(1, (now - start) / duration);
+      const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      const p = path.getPointAtLength(len * eased);
+      circle.setAttribute("cx", p.x); circle.setAttribute("cy", p.y);
+      halo.setAttribute("cx", p.x); halo.setAttribute("cy", p.y);
+      if (t < 1) raf = requestAnimationFrame(frame);
+    }
+    raf = requestAnimationFrame(frame);
+  }
+
+  function addLog(step, index) {
+    const entry = h("div", "log-entry");
+    const top = h("div", "top");
+    top.appendChild(h("span", "step-no", `#${String(index + 1).padStart(2, "0")}`));
+    top.appendChild(h("span", "title", step.title));
+    const pill = h("span", `pill ${STATUS_CLASS[step.status] || "info"}`, STATUS_LABEL[step.status] || "Processing");
+    top.appendChild(pill);
+    entry.appendChild(top);
+    entry.appendChild(h("div", "detail", step.detail));
+    if (step.payload) {
+      const pre = h("pre", "", JSON.stringify(step.payload, null, 2));
+      entry.appendChild(pre);
+    }
+    logList.appendChild(entry);
+    logList.scrollTop = logList.scrollHeight;
+  }
+
+  function renderProgress() {
+    const total = SCENARIOS[currentScenario].steps.length;
+    const done = Math.max(0, stepIndex + 1);
+    const pct = total ? Math.round((done / total) * 100) : 0;
+    progressFill.style.width = pct + "%";
+    progressLabel.textContent = `Step ${Math.min(done, total)} / ${total}`;
+  }
+
+  function runStep() {
+    const scenario = SCENARIOS[currentScenario];
+    stepIndex += 1;
+    if (stepIndex >= scenario.steps.length) {
+      playing = false;
+      playBtn.textContent = "Replay";
+      renderProgress();
+      return;
+    }
+    const step = scenario.steps[stepIndex];
+    if (step.edge) animatePacket(step.edge);
+    setNodeStatus(step.node, step.status === "info" ? "info" : step.status);
+    addLog(step, stepIndex);
+    renderProgress();
+    const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const delay = reduce ? 350 : 1150;
+    timer = window.setTimeout(() => {
+      if (playing) runStep();
+    }, delay);
+  }
+
+  function clearTimers() {
+    if (timer) { clearTimeout(timer); timer = null; }
+    if (raf) { cancelAnimationFrame(raf); raf = null; }
+  }
+
+  function resetSimulation(autoPlay = true) {
+    clearTimers();
+    stepIndex = -1;
+    resetNodes();
+    logList.innerHTML = "";
+    const scenario = SCENARIOS[currentScenario];
+    scenarioName.textContent = scenario.name;
+    const intro = h("div", "log-empty", scenario.intro);
+    logList.appendChild(intro);
+    renderProgress();
+    playing = autoPlay;
+    playBtn.textContent = playing ? "Pause" : "Play";
+    if (playing) {
+      timer = window.setTimeout(runStep, 300);
+    }
+  }
+
+  function selectScenario(index) {
+    currentScenario = index;
+    document.querySelectorAll("[data-scenario]").forEach((btn) => {
+      btn.classList.toggle("active", Number(btn.dataset.scenario) === index);
+    });
+    resetSimulation(true);
+  }
+
+  playBtn.addEventListener("click", () => {
+    const scenario = SCENARIOS[currentScenario];
+    if (!playing && stepIndex >= scenario.steps.length - 1) {
+      resetSimulation(true);
+      return;
+    }
+    playing = !playing;
+    playBtn.textContent = playing ? "Pause" : "Play";
+    if (playing) {
+      runStep();
+    } else {
+      clearTimers();
+    }
+  });
+
+  resetBtn.addEventListener("click", () => resetSimulation(true));
+  document.querySelectorAll("[data-scenario]").forEach((btn) => {
+    btn.addEventListener("click", () => selectScenario(Number(btn.dataset.scenario)));
+  });
+
+  resetSimulation(true);
+})();
+</script>
+</body>
+</html>
